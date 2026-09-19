@@ -1,7 +1,22 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
+import CrtScreen from './components/CrtScreen.vue'
 </script>
 
 <template>
-  <HelloWorld />
+  <CrtScreen />
 </template>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+}
+
+</style>
