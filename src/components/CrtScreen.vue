@@ -327,9 +327,6 @@ const title = new Text({
   */
 
   let time = 0
-
-  let glitchCooldown = 0
-
   app.ticker.add((ticker) => {
     time += ticker.deltaTime
 
