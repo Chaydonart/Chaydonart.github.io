@@ -22,7 +22,7 @@ let app: Application | null = null
 onMounted(async () => {
   if (!host.value) return
 
-try {
+
   const coralFont = new FontFace(
     'Coral Pixels Local',
     `url("${coralFontUrl}")`,
@@ -34,11 +34,7 @@ try {
 
   await document.fonts.ready
 
-  console.log('✅ CORAL PIXELS LOADED')
-  console.log('Font URL:', coralFontUrl)
-} catch (error) {
-  console.error('❌ FONT ERROR:', error)
-}
+  
 
   app = new Application()
 
@@ -110,7 +106,7 @@ const title = new Text({
   scene.addChild(title)
 
   const subtitle = new Text({
-    text: 'Press enter to join my universe',
+    text: 'Website under construction, please visit later !',
 
   style: {
     fontFamily: 'Coral Pixels Local',
@@ -130,25 +126,45 @@ const title = new Text({
 
   scene.addChild(subtitle)
 
-  const arrow = new Text({
-    text: '▼',
+  const signature = new Text({
+  text: 'By Ben Jaafar Chedli',
 
-    style: {
-      fontFamily: 'monospace',
-      fontSize: 25,
+  style: {
+    fontFamily: 'Coral Pixels Local',
+    fontSize: 16,
 
-      fill: '#ffffff',
+    fill: '#ffffff',
 
-      stroke: {
-        color: '#b94450',
-        width: 3,
-      },
+    stroke: {
+      color: '#BC4749',
+      width: 2,
     },
-  })
+  },
+})
 
-  arrow.anchor.set(0.5)
+signature.anchor.set(1, 1)
 
-  scene.addChild(arrow)
+scene.addChild(signature)
+
+//   const arrow = new Text({
+//     text: '▼',
+
+//     style: {
+//       fontFamily: 'monospace',
+//       fontSize: 25,
+
+//       fill: '#ffffff',
+
+//       stroke: {
+//         color: '#b94450',
+//         width: 3,
+//       },
+//     },
+//   })
+
+//   arrow.anchor.set(0.5)
+
+//   scene.addChild(arrow)
 
   /*
   ==========================
@@ -217,28 +233,6 @@ const title = new Text({
     seed: Math.random(),
   })
 
-  /*
-  ==========================
-  GLITCH VHS
-  ==========================
-  */
-
-
-  /*
-  IMPORTANT :
-
-  ordre des filtres = important
-
-  distortion
-       ↓
-  CRT
-       ↓
-  RGB separation
-       ↓
-  noise
-       ↓
-  glitch
-  */
 
   scene.filters = [
     bulge,
@@ -274,20 +268,26 @@ const title = new Text({
       1100,
     )
 
+    const panelHeight = height * 0.75
+
     const panelX =
       width / 2 - panelWidth / 2
+
+    const panelY =
+      height / 2 - panelHeight / 2
 
     panel
       .clear()
 
-      .rect(
+      .roundRect(
         panelX,
-        0,
+        panelY,
         panelWidth,
-        height,
+        panelHeight,
+        20
       )
 
-    .fill('#386641')
+    .fill('#1C3821')
 
     title.position.set(
       width / 2,
@@ -299,10 +299,15 @@ const title = new Text({
       height * 0.54,
     )
 
-    arrow.position.set(
-      width / 2,
-      height * 0.59,
+    signature.position.set(
+    width - 140,
+    height - 80,
     )
+
+    // arrow.position.set(
+    //   width / 2,
+    //   height * 0.59,
+    // )
 
     /*
     La déformation doit englober
@@ -359,8 +364,8 @@ const title = new Text({
     animation de la petite flèche
     */
 
-    arrow.y +=
-      Math.sin(time * 0.08) * 0.08
+    // arrow.y +=
+    //   Math.sin(time * 0.08) * 0.08
 
     /*
     GLITCH ALÉATOIRE
