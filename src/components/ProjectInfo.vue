@@ -270,7 +270,7 @@ function render() {
     style: {
       fontFamily: "Coral Pixels Local",
 
-      fontSize: 20,
+      fontSize: 15,
 
       fill: "#202020",
 
