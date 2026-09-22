@@ -278,7 +278,7 @@ function animate() {
   Petite rotation
   */
 
-  const floatRotation = Math.sin(floatTime * 0.8 + props.index * 1.3) * 0.012;
+  const floatRotation = Math.sin(floatTime * 0.8 + props.index * 1.3) * 0.02;
 
   /*
   ==========================

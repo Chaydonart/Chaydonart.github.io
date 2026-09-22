@@ -5,6 +5,9 @@ import cardHoverUrl from "../assets/sounds/card-hover.mp3";
 import cardSelectUrl from "../assets/sounds/card-select.mp3";
 import cardUnsectUrl from "../assets/sounds/card-unselect.mp3";
 import cardDealUrl from "../assets/sounds/card-deal.mp3";
+import zoomUrl from "../assets/sounds/zoom.mp3";
+import zoomOutUrl from "../assets/sounds/zoom-out.mp3";
+import mainOstUrl from "../assets/sounds/main-ost.mp3";
 
 type SoundName =
   | "static"
@@ -13,7 +16,10 @@ type SoundName =
   | "cardHover"
   | "cardSelect"
   | "cardUnselect"
-  | "cardDeal";
+  | "cardDeal"
+  | "zoom"
+  | "zoomOut"
+  | "mainOst";
 
 class SoundManager {
   private sounds: Record<SoundName, HTMLAudioElement>;
@@ -36,13 +42,23 @@ class SoundManager {
 
       cardDeal: new Audio(cardDealUrl),
 
+      zoom: new Audio(zoomUrl),
+
+      zoomOut: new Audio(zoomOutUrl),
+
+      mainOst: new Audio(mainOstUrl),
+
       cardUnselect: new Audio(cardUnsectUrl),
     };
 
     //loop sound
     this.sounds.static.loop = true;
 
-    this.sounds.static.volume = 1;
+    this.sounds.static.volume = 0.8;
+
+    this.sounds.mainOst.loop = true;
+
+    this.sounds.mainOst.volume = 0.4;
 
     //other sound
     this.sounds.tvOff.volume = 0.5;
@@ -56,6 +72,10 @@ class SoundManager {
     this.sounds.cardUnselect.volume = 0.35;
 
     this.sounds.cardDeal.volume = 0.35;
+
+    this.sounds.zoom.volume = 0.35;
+
+    this.sounds.zoomOut.volume = 0.35;
   }
 
   play(name: SoundName, restart = true) {
@@ -146,6 +166,22 @@ class SoundManager {
     Object.values(this.sounds).forEach((sound) => {
       sound.volume = Math.min(1, sound.volume * this.masterVolume);
     });
+  }
+
+  startMainOst() {
+    if (this.muted) return;
+
+    const sound = this.sounds.mainOst;
+
+    if (!sound.paused) {
+      return;
+    }
+
+    sound.play().catch(() => {});
+  }
+
+  stopMainOst() {
+    this.stop("mainOst");
   }
 }
 

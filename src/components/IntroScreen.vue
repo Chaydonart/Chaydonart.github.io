@@ -191,7 +191,7 @@ onMounted(async () => {
   const crt = new CRTFilter({
     curvature: 20,
 
-    lineWidth: 4,
+    lineWidth: 2,
     lineContrast: 0.5,
 
     noise: 0.1,

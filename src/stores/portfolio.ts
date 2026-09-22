@@ -306,6 +306,7 @@ export const usePortfolioStore = defineStore("portfolio", () => {
       */
 
     soundManager.play("tvOff");
+    soundManager.stopStatic();
 
     transition.value = "closing";
 
@@ -347,6 +348,9 @@ export const usePortfolioStore = defineStore("portfolio", () => {
     await wait(700);
 
     transition.value = "idle";
+
+    soundManager.startMainOst();
+    soundManager.startStatic();
   }
 
   /*

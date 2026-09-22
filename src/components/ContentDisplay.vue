@@ -5,6 +5,8 @@ import { Assets, Container, Graphics, Sprite, Text } from "pixi.js";
 
 import { usePortfolioStore } from "../stores/portfolio";
 
+import { soundManager } from "../audio/SoundManager";
+
 const props = defineProps<{
   parentContainer: Container | null;
 
@@ -28,11 +30,6 @@ let card: Container | null = null;
 
 let animationFrame: number | null = null;
 
-/*
-Permet d'éviter qu'un ancien
-Assets.load ajoute une image
-après qu'on ait changé de contenu.
-*/
 let renderVersion = 0;
 
 /*
@@ -59,11 +56,6 @@ let targetCardZoom = 1;
 
 let isZoomed = false;
 
-/*
-Tu peux augmenter cette valeur
-si tu veux un zoom encore
-plus violent.
-*/
 const IMAGE_ZOOM_SCALE = 1.75;
 
 /*
@@ -320,22 +312,7 @@ async function render() {
 
   displayCard.addChild(shape);
 
-  /*
-  ==========================
-  CARD CLICK
-  ==========================
-
-  IMAGE :
-  zoom whole card.
-
-  TEXT :
-  ne fait rien.
-
-  Dans tous les cas :
-  empêche le clic d'atteindre
-  l'overlay.
-  */
-
+  //card zoom
   displayCard.on(
     "pointertap",
 
@@ -352,14 +329,17 @@ async function render() {
         targetCardZoom = IMAGE_ZOOM_SCALE;
 
         displayCard.cursor = "zoom-out";
+
+        soundManager.play("zoom");
       } else {
         targetCardZoom = 1;
 
         displayCard.cursor = "zoom-in";
+
+        soundManager.play("zoomOut");
       }
     },
   );
-
   /*
   Curseur uniquement
   pour les images.

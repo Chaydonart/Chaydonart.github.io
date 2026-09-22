@@ -1,14 +1,25 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 
-import { Application, Container, Graphics, NoiseFilter, Text } from "pixi.js";
+import {
+  Application,
+  Container,
+  Graphics,
+  NoiseFilter,
+  Rectangle,
+  Text,
+} from "pixi.js";
 
 import { CRTFilter } from "pixi-filters/crt";
 import { RGBSplitFilter } from "pixi-filters/rgb-split";
 import { BulgePinchFilter } from "pixi-filters/bulge-pinch";
 
 import coralFontUrl from "../assets/fonts/CoralPixels-Mono.ttf";
+import cvUrl from "../assets/cv/cdi-fullstack.pdf";
+
 import Character from "./Character.vue";
+
+const EMAIL = "benjaafarchedli@gmail.com";
 
 const host = ref<HTMLDivElement | null>(null);
 
@@ -30,12 +41,6 @@ let drawHandler: (() => void) | null = null;
 onMounted(async () => {
   if (!host.value) return;
 
-  /*
-  ==========================
-  FONT
-  ==========================
-  */
-
   if (!document.fonts.check('16px "Coral Pixels Local"')) {
     const coralFont = new FontFace(
       "Coral Pixels Local",
@@ -48,12 +53,6 @@ onMounted(async () => {
 
     await document.fonts.ready;
   }
-
-  /*
-  ==========================
-  PIXI
-  ==========================
-  */
 
   app = new Application();
 
@@ -71,45 +70,33 @@ onMounted(async () => {
 
   host.value.appendChild(app.canvas);
 
-  /*
-  ==========================
-  SCENE
-  ==========================
-  */
-
   const scene = new Container();
+
+  scene.sortableChildren = true;
 
   app.stage.addChild(scene);
 
-  characterParent.value = scene;
-
   panelCanvas.value = app.canvas;
 
-  /*
-  ==========================
-  BACKGROUND
-  ==========================
-  */
+  const characterLayer = new Container();
+
+  characterLayer.zIndex = 10;
+
+  scene.addChild(characterLayer);
+
+  characterParent.value = characterLayer;
 
   const background = new Graphics();
 
-  scene.addChild(background);
+  background.zIndex = 0;
 
-  /*
-  ==========================
-  PORTRAIT
-  ==========================
-  */
+  scene.addChild(background);
 
   const portrait = new Graphics();
 
-  scene.addChild(portrait);
+  portrait.zIndex = 1;
 
-  /*
-  ==========================
-  NAME
-  ==========================
-  */
+  scene.addChild(portrait);
 
   const name = new Text({
     text: "Ben Jaafar Chedli",
@@ -123,6 +110,7 @@ onMounted(async () => {
 
       stroke: {
         color: "#BC4749",
+
         width: 2,
       },
     },
@@ -130,13 +118,9 @@ onMounted(async () => {
 
   name.anchor.set(0.5);
 
-  scene.addChild(name);
+  name.zIndex = 20;
 
-  /*
-  ==========================
-  STATUS TITLE
-  ==========================
-  */
+  scene.addChild(name);
 
   const statusTitle = new Text({
     text: "Status",
@@ -156,12 +140,6 @@ onMounted(async () => {
 
   scene.addChild(statusLine);
 
-  /*
-  ==========================
-  STATUS VALUE
-  ==========================
-  */
-
   const statusDot = new Graphics();
 
   scene.addChild(statusDot);
@@ -178,19 +156,9 @@ onMounted(async () => {
     },
   });
 
-  /*
-  Le texte lui-même est centré.
-  */
-
-  statusText.anchor.set(0.5, 0);
+  statusText.anchor.set(0.5);
 
   scene.addChild(statusText);
-
-  /*
-  ==========================
-  ROLE
-  ==========================
-  */
 
   const roleTitle = new Text({
     text: "Role",
@@ -219,18 +187,34 @@ onMounted(async () => {
       fontSize: 20,
 
       fill: "#ffffff",
+
+      align: "center",
+
+      wordWrap: true,
     },
   });
 
-  roleText.anchor.set(0.5, 0);
+  roleText.anchor.set(0.5);
 
   scene.addChild(roleText);
 
-  /*
-  ==========================
-  CONTACT
-  ==========================
-  */
+  const cvTitle = new Text({
+    text: "Get my CV",
+
+    style: {
+      fontFamily: "Coral Pixels Local",
+
+      fontSize: 18,
+
+      fill: "#ffffff",
+    },
+  });
+
+  scene.addChild(cvTitle);
+
+  const cvLine = new Graphics();
+
+  scene.addChild(cvLine);
 
   const contactTitle = new Text({
     text: "Contact me",
@@ -250,65 +234,146 @@ onMounted(async () => {
 
   scene.addChild(contactLine);
 
-  /*
-  ==========================
-  BUTTON
-  ==========================
-  */
+  function createButton(label: string) {
+    const container = new Container();
 
-  const contactButton = new Graphics();
+    container.eventMode = "static";
 
-  contactButton.eventMode = "static";
+    container.cursor = "pointer";
 
-  contactButton.cursor = "pointer";
+    const graphics = new Graphics();
 
-  scene.addChild(contactButton);
+    const text = new Text({
+      text: label,
 
-  const buttonText = new Text({
-    text: "Formulaire",
+      style: {
+        fontFamily: "Coral Pixels Local",
 
-    style: {
-      fontFamily: "Coral Pixels Local",
+        fontSize: 16,
 
-      fontSize: 16,
+        fill: "#050505",
+      },
+    });
 
-      fill: "#050505",
-    },
+    text.anchor.set(0.5);
+
+    text.eventMode = "none";
+
+    container.addChild(graphics);
+
+    container.addChild(text);
+
+    scene.addChild(container);
+
+    return {
+      container,
+      graphics,
+      text,
+      hovered: false,
+      width: 0,
+      height: 0,
+    };
+  }
+
+  const cvButton = createButton("Download");
+
+  const contactButton = createButton("Email me");
+
+  function redrawButton(button: ReturnType<typeof createButton>) {
+    button.graphics
+      .clear()
+      .roundRect(
+        0,
+        0,
+
+        button.width,
+        button.height,
+
+        button.height / 2,
+      )
+      .fill(button.hovered ? "#BC4749" : "#eeeeee")
+      .stroke({
+        color: "#ffffff",
+
+        width: button.hovered ? 3 : 2,
+      });
+
+    button.text.style.fill = button.hovered ? "#ffffff" : "#050505";
+
+    button.text.position.set(button.width / 2, button.height / 2);
+
+    button.container.hitArea = new Rectangle(
+      0,
+      0,
+
+      button.width,
+      button.height,
+    );
+  }
+
+  function setupHover(button: ReturnType<typeof createButton>) {
+    button.container.on("pointerover", () => {
+      button.hovered = true;
+
+      redrawButton(button);
+    });
+
+    button.container.on("pointerout", () => {
+      button.hovered = false;
+
+      redrawButton(button);
+    });
+  }
+
+  setupHover(cvButton);
+
+  setupHover(contactButton);
+
+  cvButton.container.on("pointertap", () => {
+    const link = document.createElement("a");
+
+    link.href = cvUrl;
+
+    link.download = "Chedli-Ben-Jaafar-CV.pdf";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
   });
 
-  buttonText.anchor.set(0.5);
+  contactButton.container.on("pointertap", () => {
+    const subject = encodeURIComponent("Contact depuis votre portfolio");
 
-  scene.addChild(buttonText);
+    const body = encodeURIComponent("Bonjour Chedli,\n\n");
 
-  contactButton.on("pointerdown", () => {
-    console.log("CONTACT");
+    const gmailUrl =
+      `https://mail.google.com/mail/?view=cm&fs=1` +
+      `&to=${encodeURIComponent(EMAIL)}` +
+      `&su=${subject}` +
+      `&body=${body}`;
+
+    window.open(gmailUrl, "_blank");
   });
-
-  /*
-  ==========================
-  CRT FILTER
-  ==========================
-  */
 
   const crt = new CRTFilter({
-    curvature: 0,
+    curvature: 1,
 
     lineWidth: 1,
+
     lineContrast: 0.5,
 
     noise: 0.05,
+
     noiseSize: 1,
 
     vignetting: 0,
+
     vignettingAlpha: 1,
+
     vignettingBlur: 0,
   });
-
-  /*
-  ==========================
-  RGB SPLIT
-  ==========================
-  */
 
   const rgb = new RGBSplitFilter({
     red: {
@@ -327,12 +392,6 @@ onMounted(async () => {
     },
   });
 
-  /*
-  ==========================
-  TV DISTORTION
-  ==========================
-  */
-
   const bulge = new BulgePinchFilter({
     center: {
       x: 0.5,
@@ -341,14 +400,8 @@ onMounted(async () => {
 
     radius: 1000,
 
-    strength: 0.12,
+    strength: 0,
   });
-
-  /*
-  ==========================
-  NOISE
-  ==========================
-  */
 
   const noise = new NoiseFilter({
     noise: 0.045,
@@ -356,19 +409,36 @@ onMounted(async () => {
     seed: Math.random(),
   });
 
-  /*
-  ==========================
-  FILTERS
-  ==========================
-  */
-
   scene.filters = [bulge, crt, rgb, noise];
 
-  /*
-  ==========================
-  DRAW
-  ==========================
-  */
+  function drawTitleLine(
+    title: Text,
+    line: Graphics,
+
+    y: number,
+
+    contentX: number,
+    contentWidth: number,
+  ) {
+    title.position.set(contentX, y);
+
+    const lineStart = contentX + title.width + 12;
+
+    const lineY = y + title.height / 2;
+
+    line
+      .clear()
+      .rect(
+        lineStart,
+
+        lineY,
+
+        contentX + contentWidth - lineStart,
+
+        2,
+      )
+      .fill("#BC4749");
+  }
 
   function draw() {
     if (!app) return;
@@ -377,46 +447,17 @@ onMounted(async () => {
 
     const height = app.screen.height;
 
-    /*
-    ==========================
-    BACKGROUND
-    ==========================
-    */
-
     background.clear().rect(0, 0, width, height).fill("#050505");
-
-    /*
-    ==========================
-    CONTENT WIDTH
-
-    Toute la partie information
-    fait 78% de la largeur.
-
-    Puis on la centre réellement.
-    ==========================
-    */
 
     const contentWidth = width * 0.78;
 
     const contentX = (width - contentWidth) / 2;
-
-    /*
-    ==========================
-    PORTRAIT
-    ==========================
-    */
 
     const portraitSize = Math.min(width * 0.62, 190);
 
     const portraitX = width / 2 - portraitSize / 2;
 
     const portraitY = height * 0.08;
-
-    /*
-==========================
-CHARACTER POSITION
-==========================
-*/
 
     characterX.value = portraitX;
 
@@ -430,18 +471,21 @@ CHARACTER POSITION
 
     portrait
       .clear()
-      .roundRect(portraitX, portraitY, portraitSize, portraitSize, 18)
+      .roundRect(
+        portraitX,
+        portraitY,
+
+        portraitSize,
+        portraitSize,
+
+        18,
+      )
       .fill("#eeeeee")
       .stroke({
         color: "#BC4749",
+
         width: 3,
       });
-
-    /*
-    ==========================
-    NAME
-    ==========================
-    */
 
     name.position.set(
       width / 2,
@@ -449,38 +493,59 @@ CHARACTER POSITION
       portraitY + portraitSize + 35,
     );
 
-    /*
-    ==========================
-    STATUS
-    ==========================
-    */
+    roleText.style.wordWrapWidth = contentWidth;
 
-    const statusY = height * 0.48;
+    const nameBottom = name.y + name.height / 2;
 
-    statusTitle.position.set(contentX, statusY);
+    const infoTop = nameBottom + 30;
 
-    const statusLineStart = contentX + statusTitle.width + 12;
+    const infoBottom = height - 25;
 
-    statusLine
-      .clear()
-      .rect(
-        statusLineStart,
+    const categories = ["status", "role", "cv", "contact"];
 
-        statusY + 12,
+    const categoryHeight = (infoBottom - infoTop) / categories.length;
 
-        contentX + contentWidth - statusLineStart,
+    function categoryY(index: number) {
+      return infoTop + categoryHeight * index;
+    }
 
-        2,
-      )
-      .fill("#BC4749");
+    function categoryBottom(index: number) {
+      return infoTop + categoryHeight * (index + 1);
+    }
 
-    const statusTextY = statusY + 40;
+    function contentCenter(
+      index: number,
 
-    statusText.position.set(width / 2 + 7, statusTextY);
+      titleHeight: number,
+    ) {
+      const top = categoryY(index) + titleHeight;
+
+      const bottom = categoryBottom(index);
+
+      return top + (bottom - top) / 2;
+    }
+
+    const statusY = categoryY(0);
+
+    drawTitleLine(
+      statusTitle,
+      statusLine,
+
+      statusY,
+
+      contentX,
+      contentWidth,
+    );
+
+    const statusCenter = contentCenter(0, statusTitle.height);
+
+    statusText.position.set(
+      width / 2 + 7,
+
+      statusCenter,
+    );
 
     const dotGap = 10;
-
-    const dotRadius = 5;
 
     const statusTextLeft = statusText.x - statusText.width / 2;
 
@@ -489,135 +554,86 @@ CHARACTER POSITION
       .circle(
         statusTextLeft - dotGap,
 
-        statusTextY + statusText.height / 2,
+        statusCenter,
 
-        dotRadius,
+        5,
       )
       .fill("#00ff38");
 
-    /*
-    ==========================
-    ROLE
-    ==========================
-    */
+    const roleY = categoryY(1);
 
-    const roleY = statusY + 105;
+    drawTitleLine(
+      roleTitle,
+      roleLine,
 
-    roleTitle.position.set(contentX, roleY);
+      roleY,
 
-    const roleLineStart = contentX + roleTitle.width + 12;
+      contentX,
+      contentWidth,
+    );
 
-    roleLine
-      .clear()
-      .rect(
-        roleLineStart,
-
-        roleY + 12,
-
-        contentX + contentWidth - roleLineStart,
-
-        2,
-      )
-      .fill("#BC4749");
-
-    /*
-    Role centré
-    */
+    const roleCenter = contentCenter(1, roleTitle.height);
 
     roleText.position.set(
       width / 2,
 
-      roleY + 40,
+      roleCenter,
     );
 
-    /*
-    ==========================
-    CONTACT
-    ==========================
-    */
+    const cvY = categoryY(2);
 
-    const contactY = roleY + 105;
+    drawTitleLine(
+      cvTitle,
+      cvLine,
 
-    contactTitle.position.set(contentX, contactY);
+      cvY,
 
-    const contactLineStart = contentX + contactTitle.width + 12;
-
-    contactLine
-      .clear()
-      .rect(
-        contactLineStart,
-
-        contactY + 12,
-
-        contentX + contentWidth - contactLineStart,
-
-        2,
-      )
-      .fill("#BC4749");
-
-    /*
-    ==========================
-    BUTTON
-    ==========================
-    */
-
-    const buttonWidth = contentWidth;
-
-    const buttonHeight = 48;
-
-    /*
-    IMPORTANT :
-
-    position calculée par rapport
-    au contentX.
-
-    Donc parfaitement centré
-    avec Status / Role / Contact.
-    */
-
-    const buttonX = contentX;
-
-    const buttonY = contactY + 48;
-
-    contactButton
-      .clear()
-      .roundRect(
-        buttonX,
-
-        buttonY,
-
-        buttonWidth,
-
-        buttonHeight,
-
-        buttonHeight / 2,
-      )
-      .fill("#eeeeee")
-      .stroke({
-        color: "#ffffff",
-        width: 2,
-      });
-
-    buttonText.position.set(
-      width / 2,
-
-      buttonY + buttonHeight / 2,
+      contentX,
+      contentWidth,
     );
 
-    /*
-    ==========================
-    DISTORTION SIZE
-    ==========================
-    */
+    const cvCenter = contentCenter(2, cvTitle.height);
+
+    cvButton.width = contentWidth;
+
+    cvButton.height = 44;
+
+    cvButton.container.position.set(
+      contentX,
+
+      cvCenter - cvButton.height / 2,
+    );
+
+    redrawButton(cvButton);
+
+    const contactY = categoryY(3);
+
+    drawTitleLine(
+      contactTitle,
+      contactLine,
+
+      contactY,
+
+      contentX,
+      contentWidth,
+    );
+
+    const contactCenter = contentCenter(3, contactTitle.height);
+
+    contactButton.width = contentWidth;
+
+    contactButton.height = 44;
+
+    contactButton.container.position.set(
+      contentX,
+
+      contactCenter - contactButton.height / 2,
+    );
+
+    redrawButton(contactButton);
 
     bulge.radius = Math.max(width, height) * 0.9;
   }
-
-  /*
-  On garde la référence
-  pour pouvoir retirer
-  correctement l'event listener.
-  */
 
   drawHandler = draw;
 
@@ -625,20 +641,10 @@ CHARACTER POSITION
 
   window.addEventListener("resize", draw);
 
-  /*
-  ==========================
-  CRT LOOP
-  ==========================
-  */
-
   let time = 0;
 
   app.ticker.add((ticker) => {
     time += ticker.deltaTime;
-
-    /*
-      Animation du CRT
-      */
 
     crt.time += 0.08 * ticker.deltaTime;
 
@@ -646,33 +652,20 @@ CHARACTER POSITION
 
     noise.seed = Math.random();
 
-    /*
-      Petite aberration
-      chromatique animée
-      */
-
     rgb.redX = -2 + Math.sin(time * 0.02) * 0.5;
 
     rgb.blueX = 2 + Math.sin(time * 0.025) * 0.5;
   });
-
-  /*
-  Aucun mouvement de souris ici.
-
-  Le PanelInformation reste fixe.
-  */
 });
 
 onBeforeUnmount(() => {
-  /*
-  ==========================
-  CLEANUP
-  ==========================
-  */
-
   if (drawHandler) {
     window.removeEventListener("resize", drawHandler);
   }
+
+  characterParent.value = null;
+
+  panelCanvas.value = null;
 
   app?.destroy(true);
 
@@ -699,7 +692,6 @@ onBeforeUnmount(() => {
 <style scoped>
 .panel-information {
   position: absolute;
-
   inset: 0;
 
   width: 100%;
@@ -712,7 +704,6 @@ onBeforeUnmount(() => {
 
 .pixi-host {
   position: absolute;
-
   inset: 0;
 
   width: 100%;
