@@ -10,6 +10,7 @@ import { usePortfolioStore, type PortfolioCard } from "../stores/portfolio";
 const props = defineProps<{
   parentContainer: Container | null;
   handY: number;
+  centerX: number;
 }>();
 
 const store = usePortfolioStore();
@@ -20,7 +21,7 @@ HAND BACKGROUND
 ==========================
 */
 
-const HAND_WIDTH = 800;
+const HAND_WIDTH = 650;
 const HAND_HEIGHT = 200;
 
 let handBackground: Graphics | null = null;
@@ -37,7 +38,7 @@ function createHandBackground() {
   handBackground
     .clear()
     .roundRect(
-      -HAND_WIDTH / 2,
+      props.centerX - HAND_WIDTH / 2,
 
       props.handY - HAND_HEIGHT / 2,
 
@@ -62,7 +63,7 @@ function createHandBackground() {
 }
 
 watch(
-  [() => props.parentContainer, () => props.handY],
+  [() => props.parentContainer, () => props.handY, () => props.centerX],
 
   () => {
     createHandBackground();
@@ -174,7 +175,7 @@ const cardsLayout = computed(() => {
   remainingCards.forEach((card, index) => {
     const centeredIndex = index - (remainingCount - 1) / 2;
 
-    const x = centeredIndex * remainingSpacing;
+    const x = props.centerX + centeredIndex * remainingSpacing;
 
     const y = props.handY + Math.abs(centeredIndex) * 8;
 
@@ -223,7 +224,7 @@ const cardsLayout = computed(() => {
       return {
         card,
 
-        x: centeredIndex * fullSpacing,
+        x: props.centerX + centeredIndex * fullSpacing,
 
         y: props.handY + Math.abs(centeredIndex) * 8,
 
@@ -247,7 +248,7 @@ const cardsLayout = computed(() => {
     return {
       card,
 
-      x: position?.x ?? 0,
+      x: position?.x ?? props.centerX,
 
       y: position?.y ?? props.handY,
 

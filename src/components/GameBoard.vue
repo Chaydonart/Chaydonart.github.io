@@ -11,6 +11,7 @@ import { BulgePinchFilter } from "pixi-filters/bulge-pinch";
 import coralFontUrl from "../assets/fonts/CoralPixels-Mono.ttf";
 
 import CardHandler from "./CardHandler.vue";
+import DrawPile from "./DrawPile.vue";
 import ProjectInfo from "./ProjectInfo.vue";
 import ContentDisplay from "./ContentDisplay.vue";
 
@@ -21,6 +22,9 @@ const host = ref<HTMLDivElement | null>(null);
 const store = usePortfolioStore();
 
 const cardLayer = shallowRef<Container | null>(null);
+
+const handCenterX = ref(0);
+const drawPileX = ref(0);
 
 const projectInfoLayer = shallowRef<Container | null>(null);
 
@@ -271,6 +275,15 @@ onMounted(async () => {
 
     handY.value = height / 2 - 125;
 
+    const HAND_WIDTH = 650;
+    const DRAW_PILE_WIDTH = 100;
+    const DRAW_PILE_GAP = 45;
+
+    handCenterX.value = -(DRAW_PILE_WIDTH + DRAW_PILE_GAP) / 2;
+
+    drawPileX.value =
+      handCenterX.value + HAND_WIDTH / 2 + DRAW_PILE_GAP + DRAW_PILE_WIDTH / 2;
+
     infoContainer.position.set(width / 2, height / 2);
 
     /*
@@ -398,8 +411,13 @@ onBeforeUnmount(() => {
 <template>
   <div class="game-board">
     <div ref="host" class="pixi-host" />
+    <CardHandler
+      :parent-container="cardLayer"
+      :hand-y="handY"
+      :center-x="handCenterX"
+    />
 
-    <CardHandler :parent-container="cardLayer" :hand-y="handY" />
+    <DrawPile :parent-container="cardLayer" :x="drawPileX" :y="handY" />
 
     <ProjectInfo
       :parent-container="projectInfoLayer"

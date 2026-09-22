@@ -112,7 +112,7 @@ export const usePortfolioStore = defineStore("portfolio", () => {
   });
 
   // my projects
-  const handCards = ref<PortfolioCard[]>([
+  const projects = ref<PortfolioCard[]>([
     {
       id: "webchat",
 
@@ -305,6 +305,34 @@ export const usePortfolioStore = defineStore("portfolio", () => {
     },
   ]);
 
+  const handCards = ref<PortfolioCard[]>(projects.value.slice(0, 2));
+
+  const drawPileCards = ref<PortfolioCard[]>(projects.value.slice(2));
+
+  const drawPileCount = computed(() => {
+    return drawPileCards.value.length;
+  });
+
+  const canDrawProject = computed(() => {
+    return drawPileCards.value.length > 0 && phase.value !== "card-flying";
+  });
+
+  function drawProject() {
+    if (!canDrawProject.value) {
+      return;
+    }
+
+    const nextProject = drawPileCards.value.shift();
+
+    if (!nextProject) {
+      return;
+    }
+
+    handCards.value.push(nextProject);
+
+    soundManager.playDeal();
+  }
+
   /*
     ==========================
     ENTER WEBSITE
@@ -415,7 +443,7 @@ export const usePortfolioStore = defineStore("portfolio", () => {
   }
 
   function getProjectById(id: string) {
-    return handCards.value.find((project) => project.id === id) ?? null;
+    return projects.value.find((project) => project.id === id) ?? null;
   }
   /*
     ==========================
@@ -470,46 +498,28 @@ export const usePortfolioStore = defineStore("portfolio", () => {
     */
 
   return {
-    /*
-      navigation
-      */
-
+    //nav
     screen,
-
     transition,
 
-    /*
-      game
-      */
-
+    // game
     phase,
-
     selectedProject,
-
     handCards,
-
     canSelectCards,
-
     gameboardColor,
-
     displayedContent,
+    drawPileCount,
+    canDrawProject,
 
-    /*
-      actions
-      */
-
+    // actions
     enterWebsite,
-
+    drawProject,
     getProjectById,
-
     selectProject,
-
     finishProjectOpening,
-
     closeProject,
-
     openContent,
-
     closeContent,
   };
 });
