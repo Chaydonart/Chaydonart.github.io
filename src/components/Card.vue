@@ -39,10 +39,8 @@ let hovered = false;
 
 let currentScale = 1;
 let currentAlpha = 1;
-let targetScale = 1;
 
 let currentYOffset = 0;
-let targetYOffset = 0;
 
 let currentX = props.x;
 let currentY = props.y;
