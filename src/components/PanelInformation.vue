@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 
 import { Application, Container, Graphics, NoiseFilter, Text } from "pixi.js";
 
@@ -8,8 +8,20 @@ import { RGBSplitFilter } from "pixi-filters/rgb-split";
 import { BulgePinchFilter } from "pixi-filters/bulge-pinch";
 
 import coralFontUrl from "../assets/fonts/CoralPixels-Mono.ttf";
+import Character from "./Character.vue";
 
 const host = ref<HTMLDivElement | null>(null);
+
+const characterParent = shallowRef<Container | null>(null);
+
+const panelCanvas = shallowRef<HTMLCanvasElement | null>(null);
+
+const characterX = ref(0);
+const characterY = ref(0);
+const characterSize = ref(0);
+
+const screenWidth = ref(0);
+const screenHeight = ref(0);
 
 let app: Application | null = null;
 
@@ -68,6 +80,10 @@ onMounted(async () => {
   const scene = new Container();
 
   app.stage.addChild(scene);
+
+  characterParent.value = scene;
+
+  panelCanvas.value = app.canvas;
 
   /*
   ==========================
@@ -396,6 +412,22 @@ onMounted(async () => {
 
     const portraitY = height * 0.08;
 
+    /*
+==========================
+CHARACTER POSITION
+==========================
+*/
+
+    characterX.value = portraitX;
+
+    characterY.value = portraitY;
+
+    characterSize.value = portraitSize;
+
+    screenWidth.value = width;
+
+    screenHeight.value = height;
+
     portrait
       .clear()
       .roundRect(portraitX, portraitY, portraitSize, portraitSize, 18)
@@ -649,7 +681,19 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="host" class="panel-information" />
+  <div class="panel-information">
+    <div ref="host" class="pixi-host" />
+
+    <Character
+      :parent-container="characterParent"
+      :canvas="panelCanvas"
+      :screen-width="screenWidth"
+      :screen-height="screenHeight"
+      :x="characterX"
+      :y="characterY"
+      :size="characterSize"
+    />
+  </div>
 </template>
 
 <style scoped>
@@ -666,7 +710,16 @@ onBeforeUnmount(() => {
   background: #050505;
 }
 
-.panel-information :deep(canvas) {
+.pixi-host {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+}
+
+.pixi-host :deep(canvas) {
   display: block;
 
   width: 100%;
