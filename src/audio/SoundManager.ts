@@ -8,6 +8,7 @@ import cardDealUrl from "../assets/sounds/card-deal.mp3";
 import zoomUrl from "../assets/sounds/zoom.mp3";
 import zoomOutUrl from "../assets/sounds/zoom-out.mp3";
 import mainOstUrl from "../assets/sounds/main-ost.mp3";
+import clickUrl from "../assets/sounds/click.mp3";
 
 type SoundName =
   | "static"
@@ -19,6 +20,7 @@ type SoundName =
   | "cardDeal"
   | "zoom"
   | "zoomOut"
+  | "click"
   | "mainOst";
 
 class SoundManager {
@@ -48,6 +50,8 @@ class SoundManager {
 
       mainOst: new Audio(mainOstUrl),
 
+      click: new Audio(clickUrl),
+
       cardUnselect: new Audio(cardUnsectUrl),
     };
 
@@ -76,6 +80,8 @@ class SoundManager {
     this.sounds.zoom.volume = 0.35;
 
     this.sounds.zoomOut.volume = 0.35;
+
+    this.sounds.click.volume = 0.05;
   }
 
   play(name: SoundName, restart = true) {

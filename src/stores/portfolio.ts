@@ -331,6 +331,7 @@ export const usePortfolioStore = defineStore("portfolio", () => {
     handCards.value.push(nextProject);
 
     soundManager.playDeal();
+    soundManager.play("click");
   }
 
   /*

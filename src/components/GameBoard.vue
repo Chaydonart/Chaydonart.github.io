@@ -271,7 +271,7 @@ onMounted(async () => {
     chaque carte autour de x = 0.
     */
 
-    cardsContainer.position.set(width / 2, height / 2);
+    cardsContainer.position.set(width / 2, height / 2 - 15);
 
     handY.value = height / 2 - 125;
 

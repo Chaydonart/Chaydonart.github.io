@@ -22,7 +22,7 @@ HAND BACKGROUND
 */
 
 const HAND_WIDTH = 650;
-const HAND_HEIGHT = 200;
+const HAND_HEIGHT = 190;
 
 let handBackground: Graphics | null = null;
 
