@@ -54,16 +54,16 @@ class SoundManager {
     //loop sound
     this.sounds.static.loop = true;
 
-    this.sounds.static.volume = 0.8;
+    this.sounds.static.volume = 0.3;
 
     this.sounds.mainOst.loop = true;
 
-    this.sounds.mainOst.volume = 0.4;
+    this.sounds.mainOst.volume = 0.2;
 
     //other sound
-    this.sounds.tvOff.volume = 0.5;
+    this.sounds.tvOff.volume = 0.4;
 
-    this.sounds.tvOn.volume = 0.5;
+    this.sounds.tvOn.volume = 0.4;
 
     this.sounds.cardHover.volume = 0.18;
 

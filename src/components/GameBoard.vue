@@ -406,6 +406,7 @@ onBeforeUnmount(() => {
       :project-id="store.selectedProject?.id ?? null"
       :hand-y="handY"
       :game-height="gameHeight"
+      :game-width="gameWidth"
     />
 
     <ContentDisplay

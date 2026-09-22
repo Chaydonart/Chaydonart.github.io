@@ -13,6 +13,7 @@ const props = defineProps<{
   parentContainer: Container | null;
   projectId: string | null;
   handY: number;
+  gameWidth: number;
   gameHeight: number;
 }>();
 
@@ -62,6 +63,7 @@ let introAnimationFrame: number | null = null;
 let introStartTime = 0;
 
 let titleObject: Text | null = null;
+let technologiesObject: Text | null = null;
 
 let animatedProjectId: string | null = null;
 
@@ -234,6 +236,12 @@ function render() {
     titleObject = null;
   }
 
+  if (technologiesObject) {
+    technologiesObject.removeFromParent();
+    technologiesObject.destroy();
+    technologiesObject = null;
+  }
+
   contentSlots.value = [];
 
   if (!props.projectId) {
@@ -255,6 +263,35 @@ function render() {
     animatedProjectId = project.id;
   }
   container.visible = true;
+
+  technologiesObject = new Text({
+    text: project.technologies?.join(" · ") ?? "",
+
+    style: {
+      fontFamily: "Coral Pixels Local",
+
+      fontSize: 20,
+
+      fill: "#202020",
+
+      align: "right",
+
+      wordWrap: true,
+
+      wordWrapWidth: 500,
+    },
+  });
+
+  technologiesObject.anchor.set(1, 0);
+
+  technologiesObject.alpha = 0.75;
+
+  technologiesObject.position.set(
+    props.gameWidth / 2 - 40,
+    -props.gameHeight / 2 + 40,
+  );
+
+  container.addChild(technologiesObject);
 
   //title up
 

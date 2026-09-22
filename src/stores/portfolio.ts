@@ -6,10 +6,18 @@ import placeholder from "../assets/placeholder.png";
 
 const DEFAULT_BOARD_COLOR = "#386641";
 
+export type ProjectKind = "pro" | "perso";
+
 export interface PortfolioCard {
   id: string;
 
   title: string;
+
+  shortTitle: string;
+
+  kind: ProjectKind;
+
+  logo: string;
 
   description: string;
 
@@ -110,6 +118,12 @@ export const usePortfolioStore = defineStore("portfolio", () => {
 
       title: "TOTR WebChat",
 
+      shortTitle: "WebChat",
+
+      kind: "pro",
+
+      logo: placeholder,
+
       description: "Prototype de messagerie développé en Vue.js.",
 
       role: "Frontend / UI-UX",
@@ -165,6 +179,12 @@ export const usePortfolioStore = defineStore("portfolio", () => {
       id: "fast",
 
       title: "FAST - ALTEN",
+
+      shortTitle: "FAST",
+
+      kind: "pro",
+
+      logo: placeholder,
 
       description: "Interface cockpit développée lors de mon stage chez ALTEN.",
 
@@ -230,6 +250,12 @@ export const usePortfolioStore = defineStore("portfolio", () => {
       id: "portfolio",
 
       title: "Portfolio",
+
+      shortTitle: "Portfolio",
+
+      kind: "perso",
+
+      logo: placeholder,
 
       description:
         "Portfolio interactif inspiré des interfaces de jeux vidéo et de Balatro.",

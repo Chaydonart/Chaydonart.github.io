@@ -1,58 +1,39 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, watch } from "vue";
 
-import { Container, Graphics, Text } from "pixi.js";
+import { Assets, Container, Graphics, Sprite, Text } from "pixi.js";
 
 import type { PortfolioCard } from "../stores/portfolio";
-
 import { usePortfolioStore } from "../stores/portfolio";
-
 import { soundManager } from "../audio/SoundManager";
 
 const props = defineProps<{
   parentContainer: Container | null;
-
   card: PortfolioCard;
-
   x: number;
   y: number;
-
   rotation: number;
-
   index: number;
 }>();
 
 const store = usePortfolioStore();
 
-let cardContainer: Container | null = null;
+const CARD_WIDTH = 110;
+const CARD_HEIGHT = 160;
+const HEADER_HEIGHT = 36;
 
+let cardContainer: Container | null = null;
 let cardShape: Graphics | null = null;
 
+let typeText: Text | null = null;
+let shortTitleText: Text | null = null;
+let tagsText: Text | null = null;
+let logoSprite: Sprite | null = null;
+
 let hoverLabel: Container | null = null;
-
 let hoverLabelBackground: Graphics | null = null;
-
 let hoverLabelText: Text | null = null;
-
 let hoverArrow: Graphics | null = null;
-
-/*
-==========================
-CARD DIMENSIONS
-==========================
-*/
-
-const CARD_WIDTH = 110;
-
-const CARD_HEIGHT = 160;
-
-const CARD_RADIUS = 14;
-
-/*
-==========================
-HOVER
-==========================
-*/
 
 let hovered = false;
 
@@ -64,114 +45,11 @@ let currentYOffset = 0;
 let targetYOffset = 0;
 
 let currentX = props.x;
-
 let currentY = props.y;
-
 let currentRotation = props.rotation;
 
 let animationFrame: number | null = null;
-let wasSelected = false;
-let returningToHand = false;
-
-/*
-==========================
-CREATE
-==========================
-*/
-
-onMounted(() => {
-  /*
-  ==========================
-  CARD CONTAINER
-  ==========================
-  */
-
-  cardContainer = new Container();
-
-  cardContainer.zIndex = props.index;
-
-  cardContainer.eventMode = "static";
-
-  cardContainer.cursor = "pointer";
-
-  /*
-  ==========================
-  CARD GRAPHIC
-  ==========================
-  */
-
-  cardShape = new Graphics();
-
-  drawCard(false);
-
-  cardContainer.addChild(cardShape);
-
-  function handleClick() {
-    if (!store.canSelectCards) {
-      return;
-    }
-
-    if (store.selectedProject?.id === props.card.id) {
-      return;
-    }
-
-    soundManager.play("cardSelect");
-
-    hovered = false;
-
-    if (hoverLabel) {
-      hoverLabel.visible = false;
-    }
-
-    drawCard(true);
-
-    store.selectProject(props.card);
-  }
-
-  /*
-  ==========================
-  HOVER LABEL
-  ==========================
-  */
-
-  createHoverLabel();
-
-  /*
-  ==========================
-  EVENTS
-  ==========================
-  */
-
-  cardContainer.on("pointerover", handlePointerOver);
-
-  cardContainer.on("pointerout", handlePointerOut);
-
-  cardContainer.on("pointertap", handleClick);
-
-  /*
-  ==========================
-  POSITION
-  ==========================
-  */
-
-  updateTransform();
-
-  attachToParent();
-
-  /*
-  ==========================
-  ANIMATION LOOP
-  ==========================
-  */
-
-  animate();
-});
-
-/*
-==========================
-DRAW CARD
-==========================
-*/
+let logoLoadVersion = 0;
 
 function drawPixelRect(
   graphics: Graphics,
@@ -184,31 +62,40 @@ function drawPixelRect(
 ) {
   graphics
     .moveTo(x + step * 2, y)
-
     .lineTo(x + width - step * 2, y)
-
     .lineTo(x + width - step, y + step)
-
     .lineTo(x + width, y + step * 2)
-
     .lineTo(x + width, y + height - step * 2)
-
     .lineTo(x + width - step, y + height - step)
-
     .lineTo(x + width - step * 2, y + height)
-
     .lineTo(x + step * 2, y + height)
-
     .lineTo(x + step, y + height - step)
-
     .lineTo(x, y + height - step * 2)
-
     .lineTo(x, y + step * 2)
-
     .lineTo(x + step, y + step)
-
     .closePath()
+    .fill(color);
+}
 
+function drawPixelHeader(
+  graphics: Graphics,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  step: number,
+  color: string,
+) {
+  graphics
+    .moveTo(x + step * 2, y)
+    .lineTo(x + width - step * 2, y)
+    .lineTo(x + width - step, y + step)
+    .lineTo(x + width, y + step * 2)
+    .lineTo(x + width, y + height)
+    .lineTo(x, y + height)
+    .lineTo(x, y + step * 2)
+    .lineTo(x + step, y + step)
+    .closePath()
     .fill(color);
 }
 
@@ -217,72 +104,185 @@ function drawCard(isHovered: boolean) {
 
   cardShape.clear();
 
-  const border = isHovered ? 5 : 4;
-
-  const borderColor = isHovered ? "#BC4749" : "#000000";
-
   const x = -CARD_WIDTH / 2;
-
   const y = -CARD_HEIGHT / 2;
 
-  /*
-  ==========================
-  OUTER BORDER
-  ==========================
-  */
+  const border = isHovered ? 5 : 4;
+  const color = props.card.titleStrokeColor;
+
+  drawPixelRect(cardShape, x, y, CARD_WIDTH, CARD_HEIGHT, 4, color);
+
+  const innerX = x + border;
+  const innerY = y + border;
+  const innerWidth = CARD_WIDTH - border * 2;
+  const innerHeight = CARD_HEIGHT - border * 2;
 
   drawPixelRect(
     cardShape,
-
-    x,
-    y,
-
-    CARD_WIDTH,
-    CARD_HEIGHT,
-
+    innerX,
+    innerY,
+    innerWidth,
+    innerHeight,
     4,
-
-    borderColor,
+    "#eeeeee",
   );
 
-  /*
-  ==========================
-  INNER CARD
-  ==========================
-  */
-
-  drawPixelRect(
+  drawPixelHeader(
     cardShape,
-
-    x + border,
-    y + border,
-
-    CARD_WIDTH - border * 2,
-
-    CARD_HEIGHT - border * 2,
-
+    innerX,
+    innerY,
+    innerWidth,
+    HEADER_HEIGHT,
     4,
-
-    "#eeeeee",
+    color,
   );
 }
 
-/*
-==========================
-HOVER LABEL
-==========================
-*/
+function fitText(text: Text, maxWidth: number) {
+  text.scale.set(1);
+
+  if (text.width > maxWidth) {
+    const scale = maxWidth / text.width;
+
+    text.scale.set(scale);
+  }
+}
+
+function createCardContent() {
+  if (!cardContainer) return;
+
+  const x = -CARD_WIDTH / 2;
+  const y = -CARD_HEIGHT / 2;
+
+  typeText = new Text({
+    text: props.card.kind === "pro" ? "PRO" : "PERSO",
+
+    style: {
+      fontFamily: "Coral Pixels Local",
+
+      fontSize: 16,
+
+      fill: "#ffffff",
+
+      fontWeight: "bold",
+    },
+  });
+
+  typeText.position.set(x + 11, y + 10);
+
+  fitText(typeText, CARD_WIDTH - 22);
+
+  cardContainer.addChild(typeText);
+
+  shortTitleText = new Text({
+    text: props.card.shortTitle.toUpperCase(),
+
+    style: {
+      fontFamily: "Coral Pixels Local",
+
+      fontSize: 13,
+
+      fontWeight: "bold",
+
+      fill: props.card.titleStrokeColor,
+
+      align: "center",
+    },
+  });
+
+  shortTitleText.anchor.set(0.5, 0);
+
+  shortTitleText.position.set(0, y + HEADER_HEIGHT + 13);
+
+  fitText(shortTitleText, CARD_WIDTH - 20);
+
+  cardContainer.addChild(shortTitleText);
+
+  tagsText = new Text({
+    text: props.card.technologies?.join(" · ") ?? "",
+
+    style: {
+      fontFamily: "Coral Pixels Local",
+
+      fontSize: 8,
+
+      fontWeight: "bold",
+
+      fill: props.card.titleStrokeColor,
+
+      align: "center",
+
+      wordWrap: true,
+
+      wordWrapWidth: CARD_WIDTH - 14,
+
+      breakWords: true,
+
+      lineHeight: 10,
+    },
+  });
+
+  tagsText.anchor.set(0.5, 1);
+
+  tagsText.position.set(0, y + CARD_HEIGHT - 8);
+
+  cardContainer.addChild(tagsText);
+
+  void loadLogo();
+}
+
+async function loadLogo() {
+  const version = ++logoLoadVersion;
+
+  if (!cardContainer) return;
+  if (!props.card.logo) return;
+
+  try {
+    const texture = await Assets.load(props.card.logo);
+
+    if (version !== logoLoadVersion || !cardContainer) {
+      return;
+    }
+
+    if (logoSprite) {
+      logoSprite.removeFromParent();
+      logoSprite.destroy();
+    }
+
+    logoSprite = new Sprite(texture);
+
+    logoSprite.anchor.set(0.5);
+
+    const maxWidth = 48;
+    const maxHeight = 48;
+
+    const scale = Math.min(
+      maxWidth / texture.width,
+
+      maxHeight / texture.height,
+    );
+
+    logoSprite.scale.set(scale);
+
+    logoSprite.position.set(0, 10);
+
+    logoSprite.eventMode = "none";
+
+    cardContainer.addChild(logoSprite);
+
+    if (tagsText) {
+      cardContainer.setChildIndex(tagsText, cardContainer.children.length - 1);
+    }
+  } catch (error) {
+    console.warn(`Impossible de charger le logo de ${props.card.id}`, error);
+  }
+}
 
 function createHoverLabel() {
   hoverLabel = new Container();
 
   hoverLabel.visible = false;
-
   hoverLabel.zIndex = 2000;
-
-  /*
-  Texte
-  */
 
   hoverLabelText = new Text({
     text: props.card.title,
@@ -292,7 +292,7 @@ function createHoverLabel() {
 
       fontSize: 18,
 
-      fill: "#BC4749",
+      fill: props.card.titleStrokeColor,
 
       stroke: {
         color: "#ffffff",
@@ -302,10 +302,6 @@ function createHoverLabel() {
   });
 
   hoverLabelText.anchor.set(0.5);
-
-  /*
-  Fond du label
-  */
 
   hoverLabelBackground = new Graphics();
 
@@ -319,48 +315,31 @@ function createHoverLabel() {
   hoverLabelBackground
     .roundRect(
       -labelWidth / 2,
-
       -labelHeight / 2,
-
       labelWidth,
-
       labelHeight,
-
       labelHeight / 2,
     )
-
     .fill("#eeeeee")
-
     .stroke({
-      color: "#BC4749",
+      color: props.card.titleStrokeColor,
+
       width: 3,
     });
-
-  /*
-  Petite flèche sous le label
-  */
 
   hoverArrow = new Graphics();
 
   hoverArrow
     .moveTo(-8, labelHeight / 2 + 2)
-
     .lineTo(8, labelHeight / 2 + 2)
-
     .lineTo(0, labelHeight / 2 + 15)
-
     .closePath()
-
     .fill("#eeeeee")
-
     .stroke({
-      color: "#BC4749",
+      color: props.card.titleStrokeColor,
+
       width: 2,
     });
-
-  /*
-  Ordre
-  */
 
   hoverLabel.addChild(hoverLabelBackground);
 
@@ -369,11 +348,27 @@ function createHoverLabel() {
   hoverLabel.addChild(hoverLabelText);
 }
 
-/*
-==========================
-HOVER EVENTS
-==========================
-*/
+function handleClick() {
+  if (!store.canSelectCards) {
+    return;
+  }
+
+  if (store.selectedProject?.id === props.card.id) {
+    return;
+  }
+
+  soundManager.play("cardSelect");
+
+  hovered = false;
+
+  if (hoverLabel) {
+    hoverLabel.visible = false;
+  }
+
+  drawCard(true);
+
+  store.selectProject(props.card);
+}
 
 function handlePointerOver() {
   const selected = store.selectedProject?.id === props.card.id;
@@ -410,19 +405,9 @@ function handlePointerOut() {
     hoverLabel.visible = false;
   }
 }
-/*
-==========================
-ANIMATION
-==========================
-*/
+
 function animate() {
   if (!cardContainer) return;
-
-  /*
-  ==========================
-  SELECTED ?
-  ==========================
-  */
 
   const selected = store.selectedProject?.id === props.card.id;
 
@@ -430,22 +415,7 @@ function animate() {
 
   const projectOpened = selected && store.phase === "project";
 
-  /*
-  ==========================
-  INTERACTION
-  ==========================
-
-  Une carte peut être cliquée si :
-  - aucune animation card-flying
-  - ce n'est pas la carte déjà sélectionnée
-  */
-
   const canInteract = store.canSelectCards && !selected;
-
-  /*
-  Si la carte n'est plus interactive,
-  on annule son hover.
-  */
 
   if (!canInteract && hovered) {
     hovered = false;
@@ -457,128 +427,48 @@ function animate() {
     }
   }
 
-  /*
-  ==========================
-  TARGET PAR DEFAUT
-  ==========================
-  */
-
   let targetX = props.x;
 
   let targetY = props.y;
 
   let targetRotation = props.rotation;
 
-  /*
-  Hover normal
-  */
-
   let desiredScale = hovered && canInteract ? 1.15 : 1;
 
   let desiredYOffset = hovered && canInteract ? -22 : 0;
 
-  /*
-  Toutes les cartes restent
-  visibles par défaut.
-  */
-
   let targetAlpha = 1;
 
-  /*
-  ==========================
-  CARTE SELECTIONNEE
-  ==========================
-  */
-
   if (flying || projectOpened) {
-    /*
-    Direction centre du GameBoard
-    */
-
     targetX = 0;
     targetY = 0;
 
-    /*
-    Carte droite
-    */
-
     targetRotation = 0;
 
-    /*
-    Grossit pendant le voyage
-    */
-
     desiredScale = 1.25;
-
     desiredYOffset = -50;
 
-    /*
-    Passe devant tout
-    */
-
     cardContainer.zIndex = 9999;
-
-    /*
-    Pas de hover label
-    */
 
     if (hoverLabel) {
       hoverLabel.visible = false;
     }
 
-    /*
-    Pas d'interaction avec
-    la carte actuellement sélectionnée
-    */
-
     cardContainer.eventMode = "none";
 
     cardContainer.cursor = "default";
   } else {
-    /*
-  ==========================
-  CARTES RESTANTES
-  ==========================
-  */
-    /*
-    Si un projet est déjà ouvert,
-    les autres cartes restent
-    cliquables.
-    */
-
     cardContainer.eventMode = canInteract ? "static" : "none";
 
     cardContainer.cursor = canInteract ? "pointer" : "default";
-
-    /*
-    Hover passe devant
-    */
 
     cardContainer.zIndex =
       hovered && canInteract ? 1000 + props.index : props.index;
   }
 
-  /*
-  ==========================
-  CARTE SELECTIONNEE DISPARAIT
-  ==========================
-
-  Une fois arrivée au centre
-  et phase = project,
-  elle fade out.
-
-  Les autres restent alpha = 1.
-  */
-
   if (projectOpened) {
     targetAlpha = 0;
   }
-
-  /*
-  ==========================
-  SMOOTH MOVEMENT
-  ==========================
-  */
 
   const positionSpeed = 0.12;
 
@@ -586,47 +476,17 @@ function animate() {
 
   const alphaSpeed = 0.18;
 
-  /*
-  Position X
-  */
-
   currentX += (targetX - currentX) * positionSpeed;
-
-  /*
-  Position Y
-  */
 
   currentY += (targetY - currentY) * positionSpeed;
 
-  /*
-  Rotation
-  */
-
   currentRotation += (targetRotation - currentRotation) * positionSpeed;
-
-  /*
-  Scale
-  */
 
   currentScale += (desiredScale - currentScale) * scaleSpeed;
 
-  /*
-  Offset hover vertical
-  */
-
   currentYOffset += (desiredYOffset - currentYOffset) * scaleSpeed;
 
-  /*
-  Alpha
-  */
-
   currentAlpha += (targetAlpha - currentAlpha) * alphaSpeed;
-
-  /*
-  ==========================
-  APPLY
-  ==========================
-  */
 
   cardContainer.position.set(currentX, currentY + currentYOffset);
 
@@ -636,19 +496,7 @@ function animate() {
 
   cardContainer.alpha = currentAlpha;
 
-  /*
-  Permet à une ancienne carte
-  sélectionnée de réapparaître
-  quand elle retourne dans la main.
-  */
-
   cardContainer.visible = currentAlpha > 0.01 || targetAlpha > 0;
-
-  /*
-  ==========================
-  LABEL
-  ==========================
-  */
 
   if (hoverLabel && hovered && canInteract) {
     hoverLabel.visible = true;
@@ -660,70 +508,32 @@ function animate() {
     );
   }
 
-  /*
-  ==========================
-  ARRIVEE AU CENTRE
-  ==========================
-  */
-
   if (flying) {
     const distance = Math.hypot(currentX, currentY);
 
     const rotationDistance = Math.abs(currentRotation);
-
-    /*
-    Quand la carte est vraiment
-    arrivée au centre :
-    phase card-flying -> project
-    */
 
     if (distance < 2 && rotationDistance < 0.01) {
       store.finishProjectOpening();
     }
   }
 
-  /*
-  ==========================
-  NEXT FRAME
-  ==========================
-  */
-
   animationFrame = requestAnimationFrame(animate);
 }
-
-/*
-==========================
-ATTACH
-==========================
-*/
 
 function attachToParent() {
   if (!cardContainer || !props.parentContainer) {
     return;
   }
 
-  /*
-  Carte
-  */
-
   if (cardContainer.parent !== props.parentContainer) {
     props.parentContainer.addChild(cardContainer);
   }
-
-  /*
-  Label
-  */
 
   if (hoverLabel && hoverLabel.parent !== props.parentContainer) {
     props.parentContainer.addChild(hoverLabel);
   }
 }
-
-/*
-==========================
-TRANSFORM
-==========================
-*/
 
 function updateTransform() {
   if (!cardContainer) return;
@@ -740,10 +550,6 @@ function updateTransform() {
     cardContainer.zIndex = props.index;
   }
 
-  /*
-  Label reste horizontal.
-  */
-
   if (hoverLabel) {
     hoverLabel.position.set(
       props.x,
@@ -753,11 +559,34 @@ function updateTransform() {
   }
 }
 
-/*
-==========================
-REACTIVITY
-==========================
-*/
+onMounted(() => {
+  cardContainer = new Container();
+
+  cardContainer.zIndex = props.index;
+
+  cardContainer.eventMode = "static";
+
+  cardContainer.cursor = "pointer";
+
+  cardShape = new Graphics();
+
+  drawCard(false);
+
+  cardContainer.addChild(cardShape);
+
+  createCardContent();
+  createHoverLabel();
+
+  cardContainer.on("pointerover", handlePointerOver);
+
+  cardContainer.on("pointerout", handlePointerOut);
+
+  cardContainer.on("pointertap", handleClick);
+
+  updateTransform();
+  attachToParent();
+  animate();
+});
 
 watch(
   () => props.parentContainer,
@@ -785,13 +614,9 @@ watch(
   },
 );
 
-/*
-==========================
-DESTROY
-==========================
-*/
-
 onBeforeUnmount(() => {
+  logoLoadVersion++;
+
   if (animationFrame !== null) {
     cancelAnimationFrame(animationFrame);
   }
@@ -815,11 +640,13 @@ onBeforeUnmount(() => {
 
     hoverLabel = null;
   }
+
+  cardShape = null;
+  typeText = null;
+  shortTitleText = null;
+  tagsText = null;
+  logoSprite = null;
 });
 </script>
 
-<template>
-  <!--
-  Tout est rendu dans Pixi.
-  -->
-</template>
+<template></template>
