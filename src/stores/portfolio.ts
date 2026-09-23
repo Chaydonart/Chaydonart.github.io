@@ -29,7 +29,7 @@ export type {
 
 const DEFAULT_BOARD_COLOR = "#386641";
 
-const INITIAL_HAND_SIZE = 2;
+const INITIAL_HAND_SIZE = 3;
 
 export const usePortfolioStore = defineStore(
   "portfolio",

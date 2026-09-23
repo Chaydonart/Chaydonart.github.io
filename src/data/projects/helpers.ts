@@ -15,7 +15,16 @@ export function textCard(title: string, text: string): LargeCardContent {
 export function imageCard(title: string, image: string): SmallCardContent {
   return {
     title,
+    type: "image",
     image,
+  };
+}
+
+export function videoCard(title: string, video: string): SmallCardContent {
+  return {
+    title,
+    type: "video",
+    video,
   };
 }
 
@@ -25,7 +34,6 @@ export function imagePair(
 ): SplitCardContent {
   return {
     type: "split",
-
     cards: [first, second],
   };
 }

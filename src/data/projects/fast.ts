@@ -2,6 +2,10 @@ import type { PortfolioCard } from "../../types/portfolio";
 
 import placeholder from "../../assets/placeholder.png";
 import logo from "../../assets/projects/fast/logo.webp";
+import screen1 from "../../assets/projects/fast/screen1.jpg";
+import screen2 from "../../assets/projects/fast/screen2.jpg";
+import screen3 from "../../assets/projects/fast/screen3.jpg";
+import screen4 from "../../assets/projects/fast/screen4.jpg";
 
 import { imageCard, imagePair, textCard } from "./helpers";
 
@@ -20,7 +24,7 @@ export const fastProject: PortfolioCard = {
 
   role: "Frontend Developer",
 
-  technologies: ["React", "TypeScript", "Electron"],
+  technologies: ["React", "Figma", "API"],
 
   year: "2025",
 
@@ -32,21 +36,21 @@ export const fastProject: PortfolioCard = {
 
   content: [
     imagePair(
-      imageCard("Click to display", placeholder),
+      imageCard("Click to display", screen1),
 
-      imageCard("Click to display", placeholder),
+      imageCard("Play mode", screen2),
     ),
 
     textCard(
-      "Réalisation d'un prototype",
+      "Amélioration interface simulateur de vol (basé sur XPLANE)",
 
-      "Développement d'une interface cockpit dans le cadre de mon stage chez ALTEN.",
+      "Refonte UI d'une interface permettant aux utilisateurs de faire passer des tests aux pilotes sur leur simulateur de vol. Développement d'une API pour lier le front et le back et création d'un prototype pédagogique interactif (Figma/ProtoPie).",
     ),
 
     imagePair(
-      imageCard("Click to display", placeholder),
+      imageCard("Click to display", screen3),
 
-      imageCard("Click to display", placeholder),
+      imageCard("Editing mode", screen4),
     ),
   ],
 };

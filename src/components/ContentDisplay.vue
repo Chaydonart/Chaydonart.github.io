@@ -16,12 +16,6 @@ const props = defineProps<{
 
 const store = usePortfolioStore();
 
-/*
-==========================
-PIXΙ OBJECTS
-==========================
-*/
-
 let root: Container | null = null;
 
 let overlay: Graphics | null = null;
@@ -32,23 +26,11 @@ let animationFrame: number | null = null;
 
 let renderVersion = 0;
 
-/*
-==========================
-CARD INTRO
-==========================
-*/
-
 let currentY = 0;
 
 let currentScale = 0.8;
 
 let currentAlpha = 0;
-
-/*
-==========================
-WHOLE CARD ZOOM
-==========================
-*/
 
 let cardZoom = 1;
 
@@ -57,12 +39,6 @@ let targetCardZoom = 1;
 let isZoomed = false;
 
 const IMAGE_ZOOM_SCALE = 1.75;
-
-/*
-==========================
-PIXEL RECT
-==========================
-*/
 
 function drawPixelRect(
   graphics: Graphics,
@@ -107,12 +83,6 @@ function drawPixelRect(
     .fill(color);
 }
 
-/*
-==========================
-ROOT
-==========================
-*/
-
 function ensureRoot() {
   if (!props.parentContainer) {
     return;
@@ -131,30 +101,14 @@ function ensureRoot() {
   }
 }
 
-/*
-==========================
-RENDER
-==========================
-*/
-
 async function render() {
-  /*
-  Chaque render a son ID.
-  */
   const version = ++renderVersion;
 
-  /*
-  Stop ancienne animation.
-  */
   if (animationFrame !== null) {
     cancelAnimationFrame(animationFrame);
 
     animationFrame = null;
   }
-
-  /*
-  Rien à afficher.
-  */
 
   if (!root || !store.displayedContent) {
     if (root) {
@@ -162,6 +116,7 @@ async function render() {
     }
 
     card = null;
+
     overlay = null;
 
     return;
@@ -169,13 +124,8 @@ async function render() {
 
   root.visible = true;
 
-  /*
-  ==========================
-  CLEAN
-  ==========================
-  */
-
   card = null;
+
   overlay = null;
 
   root.removeChildren().forEach((child) => {
@@ -186,21 +136,11 @@ async function render() {
 
   const content = store.displayedContent;
 
-  /*
-  Reset zoom.
-  */
-
   cardZoom = 1;
 
   targetCardZoom = 1;
 
   isZoomed = false;
-
-  /*
-  ==========================
-  DARK BACKGROUND
-  ==========================
-  */
 
   overlay = new Graphics();
 
@@ -212,7 +152,6 @@ async function render() {
       props.gameWidth,
       props.gameHeight,
     )
-
     .fill({
       color: "#000000",
 
@@ -220,11 +159,6 @@ async function render() {
     });
 
   overlay.eventMode = "static";
-
-  /*
-  Clic hors carte
-  = fermeture.
-  */
 
   overlay.on(
     "pointertap",
@@ -236,12 +170,6 @@ async function render() {
 
   root.addChild(overlay);
 
-  /*
-  ==========================
-  DISPLAY CARD
-  ==========================
-  */
-
   const displayCard = new Container();
 
   card = displayCard;
@@ -252,31 +180,15 @@ async function render() {
 
   root.addChild(displayCard);
 
-  /*
-  ==========================
-  SIZE
-  ==========================
-  */
-
   const width = content.type === "text" ? 430 : 620;
 
   const height = content.type === "text" ? 520 : 430;
-
-  /*
-  ==========================
-  CARD BACKGROUND
-  ==========================
-  */
 
   const shape = new Graphics();
 
   shape.zIndex = 0;
 
   const strokeColor = store.selectedProject?.titleStrokeColor ?? "#000000";
-
-  /*
-  Border.
-  */
 
   drawPixelRect(
     shape,
@@ -291,10 +203,6 @@ async function render() {
 
     strokeColor,
   );
-
-  /*
-  Inner card.
-  */
 
   drawPixelRect(
     shape,
@@ -312,7 +220,6 @@ async function render() {
 
   displayCard.addChild(shape);
 
-  //card zoom
   displayCard.on(
     "pointertap",
 
@@ -340,20 +247,10 @@ async function render() {
       }
     },
   );
-  /*
-  Curseur uniquement
-  pour les images.
-  */
 
   if (content.type === "image") {
     displayCard.cursor = "zoom-in";
   }
-
-  /*
-  ==========================
-  CLOSE BUTTON
-  ==========================
-  */
 
   const closeButton = new Container();
 
@@ -362,12 +259,6 @@ async function render() {
   closeButton.cursor = "pointer";
 
   closeButton.zIndex = 100;
-
-  /*
-  Petite zone invisible
-  pour rendre le bouton
-  facile à cliquer.
-  */
 
   const closeHitArea = new Graphics();
 
@@ -379,7 +270,6 @@ async function render() {
       48,
       48,
     )
-
     .fill({
       color: "#000000",
 
@@ -387,10 +277,6 @@ async function render() {
     });
 
   closeButton.addChild(closeHitArea);
-
-  /*
-  Croix.
-  */
 
   const closeText = new Text({
     text: "×",
@@ -410,22 +296,11 @@ async function render() {
 
   closeButton.addChild(closeText);
 
-  /*
-  Haut droite.
-  */
-
   closeButton.position.set(
     width / 2 - 30,
 
     -height / 2 + 30,
   );
-
-  /*
-  Important :
-  stopPropagation évite
-  que la croix fasse aussi
-  zoomer la carte.
-  */
 
   closeButton.on(
     "pointertap",
@@ -438,12 +313,6 @@ async function render() {
   );
 
   displayCard.addChild(closeButton);
-
-  /*
-  ==========================
-  TEXT TITLE
-  ==========================
-  */
 
   if (content.type === "text") {
     const title = new Text({
@@ -477,12 +346,6 @@ async function render() {
     displayCard.addChild(title);
   }
 
-  /*
-  ==========================
-  TEXT BODY
-  ==========================
-  */
-
   if (content.type === "text") {
     const text = new Text({
       text: content.text ?? "",
@@ -513,19 +376,8 @@ async function render() {
     displayCard.addChild(text);
   }
 
-  /*
-  ==========================
-  IMAGE
-  ==========================
-  */
-
   if (content.type === "image" && content.image) {
     const texture = await Assets.load(content.image);
-
-    /*
-    Entre temps on a peut-être
-    fermé/changé la carte.
-    */
 
     if (
       version !== renderVersion ||
@@ -538,11 +390,6 @@ async function render() {
     const sprite = new Sprite(texture);
 
     sprite.anchor.set(0.5);
-
-    /*
-    L'image prend quasiment
-    toute la carte.
-    */
 
     const padding = 25;
 
@@ -562,25 +409,65 @@ async function render() {
 
     sprite.zIndex = 10;
 
-    /*
-    Le sprite lui-même
-    n'a pas besoin d'être
-    interactif.
-
-    Le clic est géré
-    par toute la carte.
-    */
-
     sprite.eventMode = "none";
 
     displayCard.addChild(sprite);
   }
 
-  /*
-  ==========================
-  START POSITION
-  ==========================
-  */
+  if (content.type === "video" && content.video) {
+    try {
+      const texture = await Assets.load({
+        src: content.video,
+
+        data: {
+          autoPlay: true,
+          loop: true,
+          muted: true,
+          playsinline: true,
+          preload: true,
+          updateFPS: 10,
+        },
+      });
+
+      texture.source.scaleMode = "linear";
+
+      if (
+        version !== renderVersion ||
+        card !== displayCard ||
+        !displayCard.parent
+      ) {
+        return;
+      }
+
+      const sprite = new Sprite(texture);
+
+      sprite.anchor.set(0.5);
+
+      const padding = 25;
+
+      const maxWidth = width - padding * 2;
+
+      const maxHeight = height - padding * 2;
+
+      const scale = Math.min(
+        maxWidth / texture.width,
+
+        maxHeight / texture.height,
+      );
+
+      sprite.scale.set(scale);
+
+      sprite.position.set(0, 0);
+
+      sprite.zIndex = 10;
+
+      sprite.eventMode = "none";
+
+      displayCard.addChild(sprite);
+    } catch (error) {
+      console.error("Unable to load video:", content.video, error);
+    }
+  }
 
   currentY = props.gameHeight + height;
 
@@ -594,11 +481,6 @@ async function render() {
 
   isZoomed = false;
 
-  /*
-  Si c'est une image,
-  curseur zoom.
-  */
-
   if (content.type === "image") {
     displayCard.cursor = "zoom-in";
   }
@@ -606,32 +488,14 @@ async function render() {
   animate();
 }
 
-/*
-==========================
-ANIMATION
-==========================
-*/
-
 function animate() {
   if (!card || !root) {
     return;
   }
 
-  /*
-  ==========================
-  TARGET POSITION
-  ==========================
-  */
-
   const targetX = props.gameWidth / 2;
 
   const targetY = props.gameHeight / 2;
-
-  /*
-  ==========================
-  INTRO
-  ==========================
-  */
 
   currentY += (targetY - currentY) * 0.12;
 
@@ -639,33 +503,9 @@ function animate() {
 
   currentAlpha += (1 - currentAlpha) * 0.15;
 
-  /*
-  ==========================
-  WHOLE CARD ZOOM
-  ==========================
-  */
-
   cardZoom += (targetCardZoom - cardZoom) * 0.14;
 
-  /*
-  ==========================
-  APPLY
-  ==========================
-  */
-
   card.position.set(targetX, currentY);
-
-  /*
-  IMPORTANT :
-
-  currentScale
-  = animation d'entrée
-
-  cardZoom
-  = zoom utilisateur
-
-  Les deux sont combinés.
-  */
 
   card.scale.set(currentScale * cardZoom);
 
@@ -673,12 +513,6 @@ function animate() {
 
   animationFrame = requestAnimationFrame(animate);
 }
-
-/*
-==========================
-CREATE
-==========================
-*/
 
 onMounted(() => {
   ensureRoot();
@@ -710,18 +544,7 @@ watch(
   },
 );
 
-/*
-==========================
-CLEAN
-==========================
-*/
-
 onBeforeUnmount(() => {
-  /*
-  Invalide les éventuels
-  Assets.load encore en cours.
-  */
-
   renderVersion++;
 
   if (animationFrame !== null) {
@@ -731,6 +554,7 @@ onBeforeUnmount(() => {
   }
 
   card = null;
+
   overlay = null;
 
   if (root) {

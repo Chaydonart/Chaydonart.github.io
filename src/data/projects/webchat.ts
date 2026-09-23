@@ -21,7 +21,7 @@ export const webchatProject: PortfolioCard = {
 
   role: "Frontend / UI-UX",
 
-  technologies: ["Vue 3", "TypeScript", "Vuex"],
+  technologies: ["VueJS", "TS", "CCU", "Figma"],
 
   year: "2026",
 
@@ -41,7 +41,7 @@ export const webchatProject: PortfolioCard = {
     textCard(
       "Réalisation d'une messagerie",
 
-      "Développement d'un logiciel de messagerie permettant de valider l'intégration du SDK interne dans une application Vue.js et mise en place d'un processus de conception utilisateur.",
+      "Développement d'un logiciel de messagerie instantanée permettant de valider l'intégration du SDK interne dans une application Vue.js et mise en place d'un processus de conception utilisateur.",
     ),
 
     textCard(

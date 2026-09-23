@@ -20,7 +20,12 @@ export interface LargeCardContent {
 
 export interface SmallCardContent {
   title: string;
-  image: string;
+
+  type: "image" | "video";
+
+  image?: string;
+
+  video?: string;
 }
 
 export interface SplitCardContent {
@@ -61,11 +66,13 @@ export interface PortfolioCard {
 export interface DisplayContent {
   id: string;
 
-  type: "text" | "image";
+  type: "text" | "image" | "video";
 
   title: string;
 
   text?: string;
 
   image?: string;
+
+  video?: string;
 }
