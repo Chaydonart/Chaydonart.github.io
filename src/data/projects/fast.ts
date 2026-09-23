@@ -1,6 +1,5 @@
 import type { PortfolioCard } from "../../types/portfolio";
 
-import placeholder from "../../assets/placeholder.png";
 import logo from "../../assets/projects/fast/logo.webp";
 import screen1 from "../../assets/projects/fast/screen1.jpg";
 import screen2 from "../../assets/projects/fast/screen2.jpg";

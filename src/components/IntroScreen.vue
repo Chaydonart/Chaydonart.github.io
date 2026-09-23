@@ -271,10 +271,6 @@ onMounted(async () => {
 
     const panelHeight = height * 0.75;
 
-    const panelX = width / 2 - panelWidth / 2;
-
-    const panelY = height / 2 - panelHeight / 2;
-
     panel
       .clear()
       .roundRect(-panelWidth / 2, -panelHeight / 2, panelWidth, panelHeight, 20)
@@ -360,6 +356,7 @@ onMounted(async () => {
 
     cameraY += (targetY - cameraY) * 0.08;
 
+    if (!app) return;
     tvContainer.position.set(
       app.screen.width / 2 + cameraX,
       app.screen.height / 2 + cameraY,

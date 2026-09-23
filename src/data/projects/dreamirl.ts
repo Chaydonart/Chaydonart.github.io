@@ -1,7 +1,5 @@
 import type { PortfolioCard } from "../../types/portfolio";
 
-import placeholder from "../../assets/placeholder.png";
-
 import { imageCard, imagePair, textCard, videoCard } from "./helpers";
 import logo from "../../assets/projects/dreamirl/logo.webp";
 import screen1 from "../../assets/projects/dreamirl/screen1.jpg";
