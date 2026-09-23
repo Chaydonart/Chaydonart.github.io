@@ -20,13 +20,13 @@ const props = defineProps<{
 const store = usePortfolioStore();
 
 let container: Container | null = null;
+
 type ContentSlot =
   | {
       id: string;
       type: "large";
 
       x: number;
-
       y: number;
       targetY: number;
 
@@ -44,7 +44,6 @@ type ContentSlot =
       type: "small";
 
       x: number;
-
       y: number;
       targetY: number;
 
@@ -55,7 +54,11 @@ type ContentSlot =
       delay: number;
 
       title: string;
-      image: string;
+
+      mediaType: "image" | "video";
+
+      image?: string;
+      video?: string;
     };
 
 let introAnimationFrame: number | null = null;
@@ -95,11 +98,6 @@ function create() {
 
     props.parentContainer.addChild(container);
 
-    /*
-    Container uniquement
-    pour les ContentCards.
-    */
-
     const cards = new Container();
 
     cards.sortableChildren = true;
@@ -126,12 +124,6 @@ function animateProjectIntro() {
 
   const elapsed = now - introStartTime;
 
-  /*
-  ==========================
-  TITLE FADE
-  ==========================
-  */
-
   const titleDuration = 350;
 
   const titleProgress = Math.min(elapsed / titleDuration, 1);
@@ -140,15 +132,6 @@ function animateProjectIntro() {
     titleObject.alpha = titleProgress;
   }
 
-  /*
-  ==========================
-  CARDS
-  ==========================
-
-  Les cartes commencent après
-  le fade du titre.
-  */
-
   const cardsStart = 280;
 
   let allFinished = true;
@@ -156,13 +139,9 @@ function animateProjectIntro() {
   contentSlots.value.forEach((slot) => {
     const cardElapsed = elapsed - cardsStart - slot.delay;
 
-    /*
-      Cette carte n'a pas
-      encore commencé.
-      */
-
     if (cardElapsed < 0) {
       allFinished = false;
+
       return;
     }
 
@@ -172,14 +151,6 @@ function animateProjectIntro() {
 
     const eased = easeOutBack(progress);
 
-    /*
-      départ :
-      hors écran en haut
-
-      arrivée :
-      targetY
-      */
-
     const startY = -props.gameHeight / 2 - slot.height - 80;
 
     slot.y = startY + (slot.targetY - startY) * eased;
@@ -188,20 +159,6 @@ function animateProjectIntro() {
       allFinished = false;
     }
 
-    if (cardElapsed < 0) {
-      allFinished = false;
-      return;
-    }
-
-    /*
-==========================
-DEAL SOUND
-==========================
-
-La carte vient juste
-de commencer son animation.
-*/
-
     if (!playedDealSounds.has(slot.id)) {
       playedDealSounds.add(slot.id);
 
@@ -209,18 +166,15 @@ de commencer son animation.
     }
   });
 
-  /*
-  Continue jusqu'à ce que
-  tout soit terminé.
-  */
-
   if (!allFinished) {
     introAnimationFrame = requestAnimationFrame(animateProjectIntro);
   }
 }
 
 function render() {
-  if (!container) return;
+  if (!container) {
+    return;
+  }
 
   if (introAnimationFrame !== null) {
     cancelAnimationFrame(introAnimationFrame);
@@ -238,7 +192,9 @@ function render() {
 
   if (technologiesObject) {
     technologiesObject.removeFromParent();
+
     technologiesObject.destroy();
+
     technologiesObject = null;
   }
 
@@ -254,14 +210,18 @@ function render() {
 
   if (!project || store.phase !== "project") {
     container.visible = false;
+
     animatedProjectId = null;
+
     return;
   }
+
   if (animatedProjectId !== project.id) {
     playedDealSounds.clear();
 
     animatedProjectId = project.id;
   }
+
   container.visible = true;
 
   technologiesObject = new Text({
@@ -270,7 +230,7 @@ function render() {
     style: {
       fontFamily: "Coral Pixels Local",
 
-      fontSize: 20,
+      fontSize: 15,
 
       fill: "#202020",
 
@@ -288,12 +248,11 @@ function render() {
 
   technologiesObject.position.set(
     props.gameWidth / 2 - 40,
+
     -props.gameHeight / 2 + 40,
   );
 
   container.addChild(technologiesObject);
-
-  //title up
 
   titleObject = new Text({
     text: project.title,
@@ -318,16 +277,6 @@ function render() {
   titleObject.alpha = 0;
 
   container.addChild(titleObject);
-
-  /*
-==========================
-LAYOUT POSITION
-==========================
-*/
-
-  /*
-Largeur totale des 3 colonnes.
-*/
 
   const totalWidth = CARD_WIDTH * 3 + COLUMN_GAP * 2;
 
@@ -360,18 +309,7 @@ Largeur totale des 3 colonnes.
 
     const y = gridTop;
 
-    /*
-    Contenu correspondant
-    à cette colonne.
-    */
-
     const content = project.content[index];
-
-    /*
-    ==========================
-    LARGE
-    ==========================
-    */
 
     if (layout === "large" && content.type === "large") {
       newSlots.push({
@@ -381,14 +319,8 @@ Largeur totale des 3 colonnes.
 
         x,
 
-        /*
-    Départ hors écran en haut
-    */
         y: -props.gameHeight / 2 - CARD_HEIGHT - 80,
 
-        /*
-    Position finale
-    */
         targetY: y,
 
         width: CARD_WIDTH,
@@ -397,9 +329,6 @@ Largeur totale des 3 colonnes.
 
         index,
 
-        /*
-    Décalage distribution
-    */
         delay: index * 120,
 
         title: content.title,
@@ -410,18 +339,12 @@ Largeur totale des 3 colonnes.
       return;
     }
 
-    /*
-    ==========================
-    SPLIT
-    ==========================
-    */
-
     if (layout === "split" && content.type === "split") {
       const smallHeight = (CARD_HEIGHT - CARD_GAP) / 2;
 
-      /*
-      TOP
-      */
+      const topCard = content.cards[0];
+
+      const bottomCard = content.cards[1];
 
       newSlots.push({
         id: `${project.id}-${index}-top`,
@@ -442,14 +365,14 @@ Largeur totale des 3 colonnes.
 
         delay: index * 120,
 
-        title: content.cards[0].title,
+        title: topCard.title,
 
-        image: content.cards[0].image,
+        mediaType: topCard.type,
+
+        image: topCard.image,
+
+        video: topCard.video,
       });
-
-      /*
-      BOTTOM
-      */
 
       newSlots.push({
         id: `${project.id}-${index}-bottom`,
@@ -468,36 +391,24 @@ Largeur totale des 3 colonnes.
 
         index: index * 2 + 1,
 
-        /*
-  Celui du dessous arrive
-  légèrement après celui du dessus.
-  */
-
         delay: index * 120 + 90,
 
-        title: content.cards[1].title,
+        title: bottomCard.title,
 
-        image: content.cards[1].image,
+        mediaType: bottomCard.type,
+
+        image: bottomCard.image,
+
+        video: bottomCard.video,
       });
     }
   });
 
   contentSlots.value = newSlots;
 
-  contentSlots.value = newSlots;
-
-  /*
-Stop ancienne intro
-si besoin.
-*/
-
   if (introAnimationFrame !== null) {
     cancelAnimationFrame(introAnimationFrame);
   }
-
-  /*
-Lance nouvelle intro.
-*/
 
   introStartTime = performance.now();
 
@@ -507,9 +418,15 @@ Lance nouvelle intro.
 watch(
   [
     () => props.parentContainer,
+
     () => props.projectId,
+
     () => props.handY,
+
     () => props.gameHeight,
+
+    () => props.gameWidth,
+
     () => store.phase,
   ],
 
@@ -522,7 +439,6 @@ watch(
   },
 );
 
-//clean function
 onBeforeUnmount(() => {
   if (container) {
     container.removeFromParent();
@@ -533,6 +449,7 @@ onBeforeUnmount(() => {
 
     container = null;
   }
+
   if (introAnimationFrame !== null) {
     cancelAnimationFrame(introAnimationFrame);
 
@@ -566,7 +483,9 @@ onBeforeUnmount(() => {
       :height="slot.height"
       :index="slot.index"
       :title="slot.title"
+      :type="slot.mediaType"
       :image="slot.image"
+      :video="slot.video"
     />
   </template>
 </template>

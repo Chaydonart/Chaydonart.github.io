@@ -5,6 +5,7 @@ import ContentCardBase from "./ContentCardBase.vue";
 
 const props = defineProps<{
   id: string;
+
   parentContainer: Container | null;
 
   x: number;
@@ -17,7 +18,11 @@ const props = defineProps<{
 
   title: string;
 
-  image: string;
+  type: "image" | "video";
+
+  image?: string;
+
+  video?: string;
 }>();
 </script>
 
@@ -30,8 +35,9 @@ const props = defineProps<{
     :width="props.width"
     :height="props.height"
     :index="props.index"
-    type="image"
+    :type="props.type"
     :title="props.title"
     :image="props.image"
+    :video="props.video"
   />
 </template>

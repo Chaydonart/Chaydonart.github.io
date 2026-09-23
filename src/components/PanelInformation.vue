@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 
 import {
   Application,
@@ -18,6 +18,9 @@ import coralFontUrl from "../assets/fonts/CoralPixels-Mono.ttf";
 import cvUrl from "../assets/cv/cdi-fullstack.pdf";
 
 import Character from "./Character.vue";
+import { usePortfolioStore } from "../stores/portfolio";
+
+const store = usePortfolioStore();
 
 const EMAIL = "benjaafarchedli@gmail.com";
 
@@ -656,6 +659,16 @@ onMounted(async () => {
 
     rgb.blueX = 2 + Math.sin(time * 0.025) * 0.5;
   });
+
+  await nextTick();
+
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve());
+    });
+  });
+
+  store.setPanelReady(true);
 });
 
 onBeforeUnmount(() => {

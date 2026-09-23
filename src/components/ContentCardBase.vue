@@ -21,13 +21,15 @@ const props = defineProps<{
 
   index: number;
 
-  type: "text" | "image";
+  type: "text" | "image" | "video";
 
   title: string;
 
   text?: string;
 
   image?: string;
+
+  video?: string;
 }>();
 
 let cardContainer: Container | null = null;
@@ -45,12 +47,6 @@ let animationFrame: number | null = null;
 
 let floatTime = Math.random() * Math.PI * 2;
 
-/*
-==========================
-PIXEL RECT
-==========================
-*/
-
 function drawPixelRect(
   graphics: Graphics,
 
@@ -66,74 +62,35 @@ function drawPixelRect(
 ) {
   graphics
     .moveTo(x + step * 2, y)
-
     .lineTo(x + width - step * 2, y)
-
     .lineTo(x + width - step, y + step)
-
     .lineTo(x + width, y + step * 2)
-
     .lineTo(x + width, y + height - step * 2)
-
     .lineTo(x + width - step, y + height - step)
-
     .lineTo(x + width - step * 2, y + height)
-
     .lineTo(x + step * 2, y + height)
-
     .lineTo(x + step, y + height - step)
-
     .lineTo(x, y + height - step * 2)
-
     .lineTo(x, y + step * 2)
-
     .lineTo(x + step, y + step)
-
     .closePath()
-
     .fill(color);
 }
-
-/*
-==========================
-DRAW
-==========================
-*/
 
 function drawCard(isHovered: boolean) {
   if (!cardShape) return;
 
   cardShape.clear();
 
-  /*
-  Comme elles sont plus grosses
-  que les cartes de la main,
-  on augmente légèrement
-  border + pixel step.
-  */
-
   const border = isHovered ? 7 : 4;
 
   const borderColor = store.selectedProject?.titleStrokeColor ?? "#000000";
+
   const step = 6;
-
-  /*
-  IMPORTANT :
-
-  On dessine autour de (0, 0).
-
-  Comme ça le scale du hover
-  se fait depuis le CENTRE
-  et pas depuis le coin.
-  */
 
   const x = -props.width / 2;
 
   const y = -props.height / 2;
-
-  /*
-  BORDER
-  */
 
   drawPixelRect(
     cardShape,
@@ -149,10 +106,6 @@ function drawCard(isHovered: boolean) {
     borderColor,
   );
 
-  /*
-  INNER CARD
-  */
-
   drawPixelRect(
     cardShape,
 
@@ -160,7 +113,6 @@ function drawCard(isHovered: boolean) {
     y + border,
 
     props.width - border * 2,
-
     props.height - border * 2,
 
     step,
@@ -204,13 +156,10 @@ function handleClick() {
     text: props.text,
 
     image: props.image,
+
+    video: props.video,
   });
 }
-/*
-==========================
-ATTACH
-==========================
-*/
 
 function attachToParent() {
   if (!cardContainer || !props.parentContainer) {
@@ -222,28 +171,48 @@ function attachToParent() {
   }
 }
 
-/*
-==========================
-ANIMATE
-==========================
-*/
+function fitTextWithEllipsis(
+  textObject: Text,
+  fullText: string,
+  maxHeight: number,
+) {
+  textObject.text = fullText;
+
+  if (textObject.height <= maxHeight) {
+    return;
+  }
+
+  const words = fullText.trim().split(/\s+/);
+
+  let low = 0;
+  let high = words.length;
+
+  let best = "...";
+
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+
+    const candidate =
+      middle === 0 ? "..." : `${words.slice(0, middle).join(" ")}...`;
+
+    textObject.text = candidate;
+
+    if (textObject.height <= maxHeight) {
+      best = candidate;
+
+      low = middle + 1;
+    } else {
+      high = middle - 1;
+    }
+  }
+
+  textObject.text = best;
+}
 
 function animate() {
   if (!cardContainer) return;
 
-  /*
-  ==========================
-  TIME
-  ==========================
-  */
-
   floatTime += 0.008;
-
-  /*
-  ==========================
-  HOVER
-  ==========================
-  */
 
   const targetScale = hovered ? 1.05 : 1;
 
@@ -253,38 +222,11 @@ function animate() {
 
   currentYOffset += (targetYOffset - currentYOffset) * 0.18;
 
-  /*
-  ==========================
-  FLOATY MOVEMENT
-  ==========================
-
-  Chaque carte utilise index
-  pour avoir une phase différente.
-  */
-
-  /*
-  Haut / bas
-  */
-
   const floatY = Math.sin(floatTime + props.index * 1.7) * 4;
-
-  /*
-  Gauche / droite
-  */
 
   const floatX = Math.sin(floatTime * 0.65 + props.index * 2.1) * 2.5;
 
-  /*
-  Petite rotation
-  */
-
   const floatRotation = Math.sin(floatTime * 0.8 + props.index * 1.3) * 0.02;
-
-  /*
-  ==========================
-  APPLY POSITION
-  ==========================
-  */
 
   cardContainer.position.set(
     props.x + props.width / 2 + floatX,
@@ -292,37 +234,15 @@ function animate() {
     props.y + props.height / 2 + currentYOffset + floatY,
   );
 
-  /*
-  ==========================
-  ROTATION
-  ==========================
-  */
-
   cardContainer.rotation = floatRotation;
 
-  /*
-  ==========================
-  SCALE
-  ==========================
-  */
-
   cardContainer.scale.set(currentScale);
-
-  /*
-  ==========================
-  NEXT FRAME
-  ==========================
-  */
 
   animationFrame = requestAnimationFrame(animate);
 }
 
 async function createContent() {
   if (!cardContainer) return;
-
-  /*
-  Supprime ancien contenu.
-  */
 
   if (contentContainer) {
     contentContainer.removeFromParent();
@@ -336,21 +256,15 @@ async function createContent() {
 
   cardContainer.addChild(contentContainer);
 
-  /*
-  ==========================
-  TITLE
-  ==========================
-  */
-
   const title = new Text({
     text: props.title,
 
     style: {
       fontFamily: "Coral Pixels Local",
 
-      fontSize: props.type === "text" ? 22 : 18,
+      fontSize: 18,
 
-      fill: "#000000",
+      fill: store.selectedProject?.titleStrokeColor ?? "#000000",
 
       align: "center",
 
@@ -362,21 +276,22 @@ async function createContent() {
 
   title.anchor.set(0.5, 0);
 
-  title.position.set(
-    0,
-
-    -props.height / 2 + 24,
-  );
+  title.position.set(0, -props.height / 2 + 24);
 
   contentContainer.addChild(title);
 
-  /*
-  ==========================
-  LARGE = TEXT
-  ==========================
-  */
-
   if (props.type === "text") {
+    const GAP_AFTER_TITLE = 16;
+    const BOTTOM_PADDING = 24;
+
+    const titleBottom = title.y + title.height;
+
+    const bodyTop = titleBottom + GAP_AFTER_TITLE;
+
+    const bodyBottom = props.height / 2 - BOTTOM_PADDING;
+
+    const maxBodyHeight = Math.max(0, bodyBottom - bodyTop);
+
     const text = new Text({
       text: props.text ?? "",
 
@@ -391,39 +306,25 @@ async function createContent() {
 
         wordWrap: true,
 
-        wordWrapWidth: props.width - 10,
+        wordWrapWidth: props.width - 34,
 
         lineHeight: 22,
       },
     });
 
-    text.anchor.set(0.5);
+    text.anchor.set(0.5, 0);
 
-    /*
-    Centre du corps
-    de la carte.
-    */
+    text.position.set(0, bodyTop);
 
-    text.position.set(0, 25);
+    fitTextWithEllipsis(text, props.text ?? "", maxBodyHeight);
 
     contentContainer.addChild(text);
 
     return;
   }
 
-  /*
-  ==========================
-  SMALL = IMAGE
-  ==========================
-  */
-
   if (props.type === "image" && props.image) {
     const texture = await Assets.load(props.image);
-
-    /*
-    Le composant a pu être
-    détruit pendant le load.
-    */
 
     if (!contentContainer || !cardContainer) {
       return;
@@ -433,18 +334,9 @@ async function createContent() {
 
     image.anchor.set(0.5);
 
-    /*
-    Zone disponible sous
-    le titre.
-    */
-
     const maxWidth = props.width - 30;
 
     const maxHeight = props.height - 65;
-
-    /*
-    Object-fit contain.
-    */
 
     const scale = Math.min(
       maxWidth / image.texture.width,
@@ -457,6 +349,53 @@ async function createContent() {
     image.position.set(0, 18);
 
     contentContainer.addChild(image);
+
+    return;
+  }
+
+  if (props.type === "video" && props.video) {
+    const texture = await Assets.load({
+      src: props.video,
+
+      data: {
+        autoPlay: true,
+        loop: true,
+        muted: true,
+        playsinline: true,
+        preload: true,
+        updateFPS: 10,
+      },
+    });
+
+    texture.source.scaleMode = "linear";
+
+    if (!contentContainer || !cardContainer) {
+      return;
+    }
+
+    const video = new Sprite(texture);
+
+    video.anchor.set(0.5);
+
+    const maxWidth = props.width - 30;
+
+    const maxHeight = props.height - 65;
+
+    const scale = Math.min(
+      maxWidth / texture.width,
+
+      maxHeight / texture.height,
+    );
+
+    video.scale.set(scale);
+
+    video.position.set(0, 18);
+
+    video.eventMode = "none";
+
+    contentContainer.addChild(video);
+
+    return;
   }
 }
 
@@ -476,9 +415,17 @@ onMounted(() => {
   cardContainer.on("pointertap", handleClick);
 
   drawCard(false);
+
   createContent();
+
   watch(
-    [() => props.title, () => props.text, () => props.image, () => props.type],
+    [
+      () => props.title,
+      () => props.text,
+      () => props.image,
+      () => props.video,
+      () => props.type,
+    ],
 
     () => {
       createContent();
@@ -507,6 +454,8 @@ watch(
 
   () => {
     drawCard(hovered);
+
+    createContent();
   },
 );
 
