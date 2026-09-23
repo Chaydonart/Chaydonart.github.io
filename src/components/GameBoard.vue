@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { watch } from "vue";
 import { usePortfolioStore } from "../stores/portfolio";
 
@@ -187,8 +187,8 @@ onMounted(async () => {
     lineWidth: 1,
     lineContrast: 0.5,
 
-    noise: 0.05,
-    noiseSize: 1,
+    noise: 0.0,
+    noiseSize: 0.5,
 
     vignetting: 0.18,
     vignettingAlpha: 0.7,
@@ -224,7 +224,7 @@ onMounted(async () => {
   });
 
   const noise = new NoiseFilter({
-    noise: 0.045,
+    noise: 0.0,
 
     seed: Math.random(),
   });
@@ -388,6 +388,16 @@ onMounted(async () => {
 
     scene.position.set(cameraX, cameraY);
   });
+
+  await nextTick();
+
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve());
+    });
+  });
+
+  store.setGameBoardReady(true);
 });
 
 onBeforeUnmount(() => {

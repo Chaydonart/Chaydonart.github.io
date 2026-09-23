@@ -88,6 +88,45 @@ export const usePortfolioStore = defineStore(
       soundManager.play("click");
     }
 
+    const gameBoardReady = ref(false);
+    const panelReady = ref(false);
+
+    const mainScreenReady = computed(() => {
+      return gameBoardReady.value && panelReady.value;
+    });
+
+    function setGameBoardReady(value: boolean) {
+      gameBoardReady.value = value;
+    }
+
+    function setPanelReady(value: boolean) {
+      panelReady.value = value;
+    }
+
+    async function waitForMainScreen() {
+      const timeout = 8000;
+
+      const start = performance.now();
+
+      while (!mainScreenReady.value) {
+        if (performance.now() - start > timeout) {
+          console.warn("Main screen loading timeout");
+
+          break;
+        }
+
+        await wait(16);
+      }
+
+      await nextTick();
+
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => resolve());
+        });
+      });
+    }
+
     async function enterWebsite() {
       if (transition.value !== "idle") {
         return;
@@ -96,6 +135,9 @@ export const usePortfolioStore = defineStore(
       if (screen.value !== "intro") {
         return;
       }
+
+      gameBoardReady.value = false;
+      panelReady.value = false;
 
       soundManager.play("tvOff");
 
@@ -111,11 +153,9 @@ export const usePortfolioStore = defineStore(
 
       await nextTick();
 
-      await wait(120);
+      await waitForMainScreen();
 
-      await nextTick();
-
-      await wait(120);
+      await wait(100);
 
       soundManager.play("tvOn");
 
@@ -205,6 +245,12 @@ export const usePortfolioStore = defineStore(
       drawPileCount,
 
       canDrawProject,
+      gameBoardReady,
+      panelReady,
+      mainScreenReady,
+
+      setGameBoardReady,
+      setPanelReady,
 
       enterWebsite,
 
