@@ -84,21 +84,17 @@ onMounted(async () => {
   displayLayer.value = displayScene;
 
   const displayCRT = new CRTFilter({
-    curvature: 2,
+    curvature: 20,
 
-    lineWidth: 1,
+    lineWidth: 0.5,
 
     lineContrast: 0.15,
-
-    noise: 0.02,
-
-    noiseSize: 1,
 
     vignetting: 0.05,
 
     vignettingAlpha: 0.2,
 
-    vignettingBlur: 0.2,
+    vignettingBlur: 0,
   });
 
   const displayRGB = new RGBSplitFilter({
@@ -182,22 +178,21 @@ onMounted(async () => {
 
   //filters
   const crt = new CRTFilter({
-    curvature: 8,
+    curvature: 5,
 
-    lineWidth: 1,
-    lineContrast: 0.5,
+    lineWidth: 0.2,
+    lineContrast: 0.2,
 
-    noise: 0.0,
-    noiseSize: 0.5,
+    noise: 0,
 
-    vignetting: 0.18,
+    vignetting: 0.2,
     vignettingAlpha: 0.7,
     vignettingBlur: 0.4,
   });
 
   const rgb = new RGBSplitFilter({
     red: {
-      x: -5,
+      x: -0.5,
       y: 0,
     },
 
@@ -207,7 +202,7 @@ onMounted(async () => {
     },
 
     blue: {
-      x: 5,
+      x: 0.5,
       y: 0,
     },
   });
@@ -237,7 +232,7 @@ onMounted(async () => {
   TOUS ces filtres.
   */
 
-  scene.filters = [bulge, crt, rgb, noise];
+  scene.filters = [bulge, crt, rgb];
 
   function draw() {
     if (!app) return;
@@ -359,9 +354,9 @@ onMounted(async () => {
 
     noise.seed = Math.random();
 
-    rgb.redX = -2 + Math.sin(time * 0.02) * 0.5;
+    rgb.redX = -0.35 + Math.sin(time * 0.02) * 0.08;
 
-    rgb.blueX = 2 + Math.sin(time * 0.025) * 0.5;
+    rgb.blueX = 0.35 + Math.sin(time * 0.025) * 0.08;
 
     displayCRT.time += 0.03 * ticker.deltaTime;
 
@@ -386,7 +381,7 @@ onMounted(async () => {
       naturellement la caméra.
       */
 
-    scene.position.set(cameraX, cameraY);
+    scene.position.set(Math.round(cameraX), Math.round(cameraY));
   });
 
   await nextTick();

@@ -654,10 +654,9 @@ onMounted(async () => {
     crt.seed = Math.random();
 
     noise.seed = Math.random();
+    rgb.redX = -0.35 + Math.sin(time * 0.02) * 0.08;
 
-    rgb.redX = -2 + Math.sin(time * 0.02) * 0.5;
-
-    rgb.blueX = 2 + Math.sin(time * 0.025) * 0.5;
+    rgb.blueX = 0.35 + Math.sin(time * 0.025) * 0.08;
   });
 
   await nextTick();
