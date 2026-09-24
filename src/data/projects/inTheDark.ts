@@ -1,6 +1,6 @@
 import type { PortfolioCard } from "../../types/portfolio";
 
-import { imageCard, imagePair, textCard, videoCard } from "./helpers";
+import { imageCard, imagePair, textCard } from "./helpers";
 import logo from "../../assets/projects/inTheDark/logo.png";
 import screen1 from "../../assets/projects/inTheDark/screen1.png";
 import screen2 from "../../assets/projects/inTheDark/screen2.png";
