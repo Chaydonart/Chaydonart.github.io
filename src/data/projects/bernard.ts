@@ -1,8 +1,13 @@
 import type { PortfolioCard } from "../../types/portfolio";
 
 import { imageCard, imagePair, textCard, videoCard } from "./helpers";
+import logo from "../../assets/projects/bernard/logo.png";
+import screen1 from "../../assets/projects/bernard/screen1.png";
+import video1 from "../../assets/projects/bernard/video1.mp4";
+import video2 from "../../assets/projects/bernard/video2.mp4";
+import video3 from "../../assets/projects/bernard/video3.mp4";
 
-export const dreamirlProject: PortfolioCard = {
+export const bernardProject: PortfolioCard = {
   id: "bernard",
 
   title: "BERNARD! - Unity Game",
@@ -18,33 +23,33 @@ export const dreamirlProject: PortfolioCard = {
 
   role: "Developer / Game Designer",
 
-  technologies: ["TypeScript", "Game Design", "Pixi"],
+  technologies: ["Unity", "Game Design"],
 
   year: "2026",
 
-  color: "#d8d109",
+  color: "#E08C39",
 
-  titleStrokeColor: "#66630a",
+  titleStrokeColor: "#CC6601",
 
   layout: ["split", "split", "large"],
 
   content: [
     imagePair(
-      videoCard("Click to see trailer", video1),
+      imageCard("Click to see trailer", screen1),
 
-      imageCard("Gameplay screen", screen1),
+      videoCard("Gameplay screen", video1),
     ),
 
     imagePair(
-      imageCard("Gameplay screen", screen2),
+      videoCard("Click to see trailer", video2),
 
-      imageCard("TGS et stand", screen3),
+      videoCard("Gameplay screen", video3),
     ),
 
     textCard(
-      "Développement et game design",
+      "Concept",
 
-      "Développement du gameplay et game design d'un jeu vidéo metroidvania au sein d'une petite équipe et mise en place de la sortie sur Steam et participation à la TGS pour promouvoir le jeu.",
+      "Dans Bernard, vous incarnez un bernard-l'hermite capable de plonger dans son ombre afin de franchir certains obstacles. La lumière joue un rôle central dans le gameplay : en modifiant l'éclairage de l'environnement, le joueur peut faire apparaître ou disparaître certaines zones d'ombre et ainsi créer de nouveaux passages. Il faudra également rester attentif aux autres spécimens hostiles qui peuplent les lieux et trouver comment les éviter ou leur faire face.",
     ),
   ],
 };
