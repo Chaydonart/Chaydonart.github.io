@@ -265,7 +265,9 @@ function render() {
     style: {
       fontFamily: "Coral Pixels Local",
 
-      fontSize: compactLandscape ? Math.max(16, Math.min(22, props.gameWidth / 18)) : 48,
+      fontSize: compactLandscape
+        ? Math.max(16, Math.min(22, props.gameWidth / 18))
+        : 48,
 
       fill: "#ffffff",
 

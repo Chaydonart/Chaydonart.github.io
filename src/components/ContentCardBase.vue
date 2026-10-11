@@ -182,10 +182,7 @@ function handleLinkClick(event: FederatedPointerEvent) {
 function createLinkButton() {
   if (!cardContainer || !props.link) return;
 
-  const contentScale = Math.max(
-    0.55,
-    Math.min(1, props.width / 215),
-  );
+  const contentScale = Math.max(0.55, Math.min(1, props.width / 215));
 
   const button = new Container();
 
@@ -386,10 +383,7 @@ async function createContent() {
 
   contentContainer = new Container();
 
-  const contentScale = Math.max(
-    0.55,
-    Math.min(1, props.width / 215),
-  );
+  const contentScale = Math.max(0.55, Math.min(1, props.width / 215));
 
   cardContainer.addChild(contentContainer);
 

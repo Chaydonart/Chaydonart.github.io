@@ -8,7 +8,7 @@ import { CRTFilter } from "pixi-filters/crt";
 import { RGBSplitFilter } from "pixi-filters/rgb-split";
 import { BulgePinchFilter } from "pixi-filters/bulge-pinch";
 
-import coralFontUrl from "../assets/fonts/CoralPixels-Mono.ttf";
+import { ensureCoralFont } from "../utils/coralFont";
 
 import CardHandler from "./CardHandler.vue";
 import DrawPile from "./DrawPile.vue";
@@ -43,32 +43,36 @@ let mouseMoveHandler: ((event: PointerEvent) => void) | null = null;
 onMounted(async () => {
   if (!host.value) return;
 
-  //font
-  const coralFont = new FontFace(
-    "Coral Pixels Local",
-    `url("${coralFontUrl}")`,
-  );
-
-  const loadedFont = await coralFont.load();
-
-  document.fonts.add(loadedFont);
-
-  await document.fonts.ready;
+  await ensureCoralFont();
 
   //pixi filters
-  app = new Application();
+  let initialized = false;
 
-  await app.init({
-    resizeTo: host.value,
+  for (let attempt = 0; attempt < 3 && !initialized; attempt++) {
+    const candidate = new Application();
 
-    backgroundAlpha: 0,
+    try {
+      await candidate.init({
+        preference: "webgl",
+        resizeTo: host.value,
+        backgroundAlpha: 0,
+        antialias: false,
+        autoDensity: true,
+        resolution: Math.min(window.devicePixelRatio, 2),
+      });
 
-    antialias: false,
+      app = candidate;
+      initialized = true;
+    } catch (error) {
+      candidate.destroy(true);
 
-    autoDensity: true,
+      if (attempt === 2) {
+        console.error("Unable to initialize the game board", error);
+      }
+    }
+  }
 
-    resolution: Math.min(window.devicePixelRatio, 2),
-  });
+  if (!app) return;
 
   host.value.appendChild(app.canvas);
 
@@ -245,13 +249,6 @@ onMounted(async () => {
     gameWidth.value = width;
 
     board.clear().roundRect(0, 0, width, height, 25).fill(store.gameboardColor);
-    watch(
-      () => store.gameboardColor,
-
-      () => {
-        draw();
-      },
-    );
     const selectFontSize = Math.max(18, Math.min(60, width / 10, height / 5));
 
     selectText.style.fontSize = selectFontSize;
@@ -287,9 +284,7 @@ onMounted(async () => {
     const drawPileLayoutWidth = DRAW_PILE_WIDTH * currentDrawPileScale;
     const drawPileGap = compactLandscape ? 18 : DRAW_PILE_GAP;
 
-    drawPileScale.value = compactLandscape
-      ? 0.58
-      : currentDrawPileScale;
+    drawPileScale.value = compactLandscape ? 0.58 : currentDrawPileScale;
 
     drawPileX.value =
       handCenterX.value +
@@ -307,6 +302,13 @@ onMounted(async () => {
 
     bulge.radius = Math.max(width, height) * 0.9;
   }
+
+  watch(
+    () => store.gameboardColor,
+    () => {
+      draw();
+    },
+  );
 
   drawHandler = draw;
 

@@ -189,6 +189,14 @@ function toggleSound() {
 }
 
 @media (orientation: landscape) and (max-height: 600px) {
+  .main-screen {
+    position: relative;
+    min-height: 100svh;
+    min-height: 100dvh;
+    height: 100dvh;
+    overflow: visible;
+  }
+
   .information-zone {
     width: 32%;
   }

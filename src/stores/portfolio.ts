@@ -139,6 +139,23 @@ export const usePortfolioStore = defineStore(
       gameBoardReady.value = false;
       panelReady.value = false;
 
+      const mobileLandscape = window.matchMedia(
+        "(max-width: 900px) and (orientation: landscape)",
+      ).matches;
+
+      if (mobileLandscape) {
+        screen.value = "main";
+        transition.value = "idle";
+
+        await nextTick();
+
+        soundManager.play("tvOn");
+        soundManager.startMainOst();
+        soundManager.startStatic();
+
+        return;
+      }
+
       soundManager.play("tvOff");
 
       soundManager.stopStatic();

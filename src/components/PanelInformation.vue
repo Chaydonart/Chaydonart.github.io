@@ -14,8 +14,8 @@ import { CRTFilter } from "pixi-filters/crt";
 import { RGBSplitFilter } from "pixi-filters/rgb-split";
 import { BulgePinchFilter } from "pixi-filters/bulge-pinch";
 
-import coralFontUrl from "../assets/fonts/CoralPixels-Mono.ttf";
 import cvUrl from "../assets/cv/cdi-fullstack.pdf";
+import { ensureCoralFont } from "../utils/coralFont";
 
 import Character from "./Character.vue";
 import { usePortfolioStore } from "../stores/portfolio";
@@ -44,32 +44,35 @@ let drawHandler: (() => void) | null = null;
 onMounted(async () => {
   if (!host.value) return;
 
-  if (!document.fonts.check('16px "Coral Pixels Local"')) {
-    const coralFont = new FontFace(
-      "Coral Pixels Local",
-      `url("${coralFontUrl}")`,
-    );
+  await ensureCoralFont();
 
-    const loadedFont = await coralFont.load();
+  let initialized = false;
 
-    document.fonts.add(loadedFont);
+  for (let attempt = 0; attempt < 3 && !initialized; attempt++) {
+    const candidate = new Application();
 
-    await document.fonts.ready;
+    try {
+      await candidate.init({
+        preference: "webgl",
+        resizeTo: host.value,
+        background: "#050505",
+        antialias: false,
+        autoDensity: true,
+        resolution: Math.min(window.devicePixelRatio, 2),
+      });
+
+      app = candidate;
+      initialized = true;
+    } catch (error) {
+      candidate.destroy(true);
+
+      if (attempt === 2) {
+        console.error("Unable to initialize the information panel", error);
+      }
+    }
   }
 
-  app = new Application();
-
-  await app.init({
-    resizeTo: host.value,
-
-    background: "#050505",
-
-    antialias: false,
-
-    autoDensity: true,
-
-    resolution: Math.min(window.devicePixelRatio, 2),
-  });
+  if (!app) return;
 
   host.value.appendChild(app.canvas);
 

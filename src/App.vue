@@ -417,4 +417,35 @@ Allumage
     line-height: 1.3;
   }
 }
+
+@media (max-width: 900px) and (orientation: landscape) {
+  html,
+  body,
+  #app {
+    min-height: 100%;
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .app {
+    position: relative;
+    min-height: 100svh;
+    min-height: 100dvh;
+    height: 100dvh;
+    overflow: visible;
+  }
+
+  .screen-stage {
+    position: relative;
+    min-height: 100svh;
+    min-height: 100dvh;
+    height: 100dvh;
+  }
+
+  .screen-stage.transition-black {
+    transform: none;
+    opacity: 1;
+  }
+}
 </style>
