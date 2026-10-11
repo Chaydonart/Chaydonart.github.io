@@ -10,6 +10,7 @@ const props = defineProps<{
   parentContainer: Container | null;
   x: number;
   y: number;
+  scale: number;
 }>();
 
 const store = usePortfolioStore();
@@ -227,7 +228,7 @@ function animate() {
 
   root.position.set(props.x, currentY);
 
-  root.scale.set(currentScale);
+  root.scale.set(currentScale * props.scale);
 
   updateHoverLabelPosition();
 
@@ -341,12 +342,13 @@ watch(
 );
 
 watch(
-  [() => props.x, () => props.y],
+  [() => props.x, () => props.y, () => props.scale],
 
   () => {
     if (!root) return;
 
     root.position.set(props.x, props.y);
+    root.scale.set(currentScale * props.scale);
 
     updateHoverLabelPosition();
   },

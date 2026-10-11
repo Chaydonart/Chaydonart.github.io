@@ -182,9 +182,15 @@ function handleLinkClick(event: FederatedPointerEvent) {
 function createLinkButton() {
   if (!cardContainer || !props.link) return;
 
+  const contentScale = Math.max(
+    0.55,
+    Math.min(1, props.width / 215),
+  );
+
   const button = new Container();
 
   button.position.set(props.width / 2 - 10, -props.height / 2 + 5);
+  button.scale.set(contentScale);
   button.zIndex = 100;
   button.eventMode = "static";
   button.cursor = "pointer";
@@ -380,7 +386,14 @@ async function createContent() {
 
   contentContainer = new Container();
 
+  const contentScale = Math.max(
+    0.55,
+    Math.min(1, props.width / 215),
+  );
+
   cardContainer.addChild(contentContainer);
+
+  const showMediaTitle = props.type === "text" || props.width >= 180;
 
   const title = new Text({
     text: props.title,
@@ -388,7 +401,7 @@ async function createContent() {
     style: {
       fontFamily: "Coral Pixels Local",
 
-      fontSize: 18,
+      fontSize: 18 * contentScale,
 
       fill: store.selectedProject?.titleStrokeColor ?? "#000000",
 
@@ -396,19 +409,21 @@ async function createContent() {
 
       wordWrap: true,
 
-      wordWrapWidth: props.width - (props.link ? 75 : 35),
+      wordWrapWidth: props.width - (props.link ? 75 : 35) * contentScale,
     },
   });
 
   title.anchor.set(0.5, 0);
 
-  title.position.set(0, -props.height / 2 + 24);
+  title.position.set(0, -props.height / 2 + 24 * contentScale);
 
-  contentContainer.addChild(title);
+  if (showMediaTitle) {
+    contentContainer.addChild(title);
+  }
 
   if (props.type === "text") {
-    const GAP_AFTER_TITLE = 16;
-    const BOTTOM_PADDING = 24;
+    const GAP_AFTER_TITLE = 16 * contentScale;
+    const BOTTOM_PADDING = 24 * contentScale;
 
     const titleBottom = title.y + title.height;
 
@@ -424,7 +439,7 @@ async function createContent() {
       style: {
         fontFamily: "Coral Pixels Local",
 
-        fontSize: 16,
+        fontSize: 16 * contentScale,
 
         fill: "#000000",
 
@@ -432,9 +447,9 @@ async function createContent() {
 
         wordWrap: true,
 
-        wordWrapWidth: props.width - 34,
+        wordWrapWidth: props.width - 34 * contentScale,
 
-        lineHeight: 22,
+        lineHeight: 22 * contentScale,
       },
     });
 
@@ -462,7 +477,7 @@ async function createContent() {
 
     const maxWidth = props.width - 30;
 
-    const maxHeight = props.height - 65;
+    const maxHeight = props.height - (showMediaTitle ? 65 : 25);
 
     const scale = Math.min(
       maxWidth / image.texture.width,
@@ -472,7 +487,7 @@ async function createContent() {
 
     image.scale.set(scale);
 
-    image.position.set(0, 18);
+    image.position.set(0, showMediaTitle ? 18 : 0);
 
     contentContainer.addChild(image);
 
@@ -505,7 +520,7 @@ async function createContent() {
 
     const maxWidth = props.width - 30;
 
-    const maxHeight = props.height - 65;
+    const maxHeight = props.height - (showMediaTitle ? 65 : 25);
 
     const scale = Math.min(
       maxWidth / texture.width,
@@ -515,7 +530,7 @@ async function createContent() {
 
     video.scale.set(scale);
 
-    video.position.set(0, 18);
+    video.position.set(0, showMediaTitle ? 18 : 0);
 
     video.eventMode = "none";
 

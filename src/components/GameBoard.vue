@@ -25,6 +25,7 @@ const cardLayer = shallowRef<Container | null>(null);
 
 const handCenterX = ref(0);
 const drawPileX = ref(0);
+const drawPileScale = ref(1);
 
 const projectInfoLayer = shallowRef<Container | null>(null);
 
@@ -251,8 +252,10 @@ onMounted(async () => {
         draw();
       },
     );
-    // select a card
-    selectText.position.set(width / 2, height * 0.42);
+    const selectFontSize = Math.max(18, Math.min(60, width / 10, height / 5));
+
+    selectText.style.fontSize = selectFontSize;
+    selectText.position.set(width / 2, height * 0.38);
 
     /*
     ==========================
@@ -268,16 +271,31 @@ onMounted(async () => {
 
     cardsContainer.position.set(width / 2, height / 2 - 15);
 
-    handY.value = height / 2 - 125;
+    const compactLandscape = width > height && height <= 600;
 
-    const HAND_WIDTH = 650;
+    handY.value = compactLandscape ? height / 2 - 55 : height / 2 - 125;
+
+    const HAND_WIDTH = Math.min(650, Math.max(220, width * 0.72));
     const DRAW_PILE_WIDTH = 100;
     const DRAW_PILE_GAP = 45;
 
-    handCenterX.value = -(DRAW_PILE_WIDTH + DRAW_PILE_GAP) / 2;
+    handCenterX.value = compactLandscape
+      ? -Math.min(28, width * 0.06)
+      : -(DRAW_PILE_WIDTH + DRAW_PILE_GAP) / 2;
+
+    const currentDrawPileScale = Math.min(1, Math.max(0.62, width / 700));
+    const drawPileLayoutWidth = DRAW_PILE_WIDTH * currentDrawPileScale;
+    const drawPileGap = compactLandscape ? 18 : DRAW_PILE_GAP;
+
+    drawPileScale.value = compactLandscape
+      ? 0.58
+      : currentDrawPileScale;
 
     drawPileX.value =
-      handCenterX.value + HAND_WIDTH / 2 + DRAW_PILE_GAP + DRAW_PILE_WIDTH / 2;
+      handCenterX.value +
+      HAND_WIDTH / 2 +
+      drawPileGap +
+      drawPileLayoutWidth / 2;
 
     infoContainer.position.set(width / 2, height / 2);
 
@@ -420,9 +438,16 @@ onBeforeUnmount(() => {
       :parent-container="cardLayer"
       :hand-y="handY"
       :center-x="handCenterX"
+      :available-width="gameWidth * 0.72"
+      :available-height="gameHeight"
     />
 
-    <DrawPile :parent-container="cardLayer" :x="drawPileX" :y="handY" />
+    <DrawPile
+      :parent-container="cardLayer"
+      :x="drawPileX"
+      :y="handY"
+      :scale="drawPileScale"
+    />
 
     <ProjectInfo
       :parent-container="projectInfoLayer"

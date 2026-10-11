@@ -14,6 +14,7 @@ const props = defineProps<{
   y: number;
   rotation: number;
   index: number;
+  scale: number;
 }>();
 
 const store = usePortfolioStore();
@@ -489,7 +490,7 @@ function animate() {
 
   cardContainer.rotation = currentRotation;
 
-  cardContainer.scale.set(currentScale);
+  cardContainer.scale.set(currentScale * props.scale);
 
   cardContainer.alpha = currentAlpha;
 
@@ -598,6 +599,15 @@ watch(
 
   () => {
     updateTransform();
+  },
+);
+
+watch(
+  () => props.scale,
+  () => {
+    if (cardContainer) {
+      cardContainer.scale.set(currentScale * props.scale);
+    }
   },
 );
 

@@ -11,6 +11,8 @@ const props = defineProps<{
   parentContainer: Container | null;
   handY: number;
   centerX: number;
+  availableWidth: number;
+  availableHeight: number;
 }>();
 
 const store = usePortfolioStore();
@@ -21,7 +23,6 @@ HAND BACKGROUND
 ==========================
 */
 
-const HAND_WIDTH = 650;
 const HAND_HEIGHT = 190;
 
 let handBackground: Graphics | null = null;
@@ -35,15 +36,19 @@ function createHandBackground() {
     handBackground.zIndex = -100;
   }
 
+  const cardScale = getCardScale();
+  const handWidth = Math.min(650, Math.max(260, props.availableWidth));
+  const handHeight = HAND_HEIGHT * cardScale;
+
   handBackground
     .clear()
     .roundRect(
-      props.centerX - HAND_WIDTH / 2,
+      props.centerX - handWidth / 2,
 
-      props.handY - HAND_HEIGHT / 2,
+      props.handY - handHeight / 2,
 
-      HAND_WIDTH,
-      HAND_HEIGHT,
+      handWidth,
+      handHeight,
 
       24,
     )
@@ -63,7 +68,13 @@ function createHandBackground() {
 }
 
 watch(
-  [() => props.parentContainer, () => props.handY, () => props.centerX],
+  [
+    () => props.parentContainer,
+    () => props.handY,
+    () => props.centerX,
+    () => props.availableWidth,
+    () => props.availableHeight,
+  ],
 
   () => {
     createHandBackground();
@@ -85,8 +96,6 @@ const CARD_WIDTH = 110;
 const CARD_GAP = 20;
 
 const MAX_SPACING = CARD_WIDTH + CARD_GAP;
-
-const MAX_HAND_WIDTH = 650;
 
 /*
 ==========================
@@ -117,10 +126,19 @@ function getSpacing(count: number) {
     return 0;
   }
 
-  return Math.min(
-    MAX_SPACING,
+  const handWidth = Math.min(650, Math.max(260, props.availableWidth));
+  const compact = props.availableWidth < 500;
+  const scaledCardWidth = CARD_WIDTH * getCardScale();
+  const maxSpacing = compact ? scaledCardWidth + 10 : MAX_SPACING;
 
-    MAX_HAND_WIDTH / (count - 1),
+  return Math.min(maxSpacing, handWidth / (count - 1));
+}
+
+function getCardScale() {
+  return Math.min(
+    1,
+    Math.max(0.58, props.availableWidth / 650),
+    Math.max(0.58, props.availableHeight / 300),
   );
 }
 
@@ -286,5 +304,6 @@ onBeforeUnmount(() => {
     :y="item.y"
     :rotation="item.rotation"
     :index="item.index"
+    :scale="getCardScale()"
   />
 </template>

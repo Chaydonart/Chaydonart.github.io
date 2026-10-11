@@ -450,13 +450,25 @@ onMounted(async () => {
 
     const height = app.screen.height;
 
+    const uiScale = Math.max(0.45, Math.min(1, width / 360, height / 700));
+
+    name.style.fontSize = 25 * uiScale;
+    statusTitle.style.fontSize = 20 * uiScale;
+    statusText.style.fontSize = 20 * uiScale;
+    roleTitle.style.fontSize = 20 * uiScale;
+    roleText.style.fontSize = 20 * uiScale;
+    cvTitle.style.fontSize = 18 * uiScale;
+    contactTitle.style.fontSize = 18 * uiScale;
+    cvButton.text.style.fontSize = 16 * uiScale;
+    contactButton.text.style.fontSize = 16 * uiScale;
+
     background.clear().rect(0, 0, width, height).fill("#050505");
 
-    const contentWidth = width * 0.78;
+    const contentWidth = width * 0.88;
 
     const contentX = (width - contentWidth) / 2;
 
-    const portraitSize = Math.min(width * 0.62, 190);
+    const portraitSize = Math.min(width * 0.72, height * 0.32, 190);
 
     const portraitX = width / 2 - portraitSize / 2;
 
@@ -493,16 +505,16 @@ onMounted(async () => {
     name.position.set(
       width / 2,
 
-      portraitY + portraitSize + 35,
+      portraitY + portraitSize + 24 * uiScale,
     );
 
     roleText.style.wordWrapWidth = contentWidth;
 
     const nameBottom = name.y + name.height / 2;
 
-    const infoTop = nameBottom + 30;
+    const infoTop = nameBottom + 18 * uiScale;
 
-    const infoBottom = height - 25;
+    const infoBottom = height - 8;
 
     const categories = ["status", "role", "cv", "contact"];
 
@@ -599,7 +611,7 @@ onMounted(async () => {
 
     cvButton.width = contentWidth;
 
-    cvButton.height = 44;
+    cvButton.height = Math.max(22, 44 * uiScale);
 
     cvButton.container.position.set(
       contentX,
@@ -625,7 +637,7 @@ onMounted(async () => {
 
     contactButton.width = contentWidth;
 
-    contactButton.height = 44;
+    contactButton.height = Math.max(22, 44 * uiScale);
 
     contactButton.container.position.set(
       contentX,

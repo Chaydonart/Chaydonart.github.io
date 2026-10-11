@@ -187,4 +187,32 @@ function toggleSound() {
 
   opacity: 0.45;
 }
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .information-zone {
+    width: 32%;
+  }
+
+  .right-zone {
+    min-width: 0;
+  }
+
+  .game-zone {
+    width: 96%;
+    height: 94%;
+    border-radius: 18px;
+  }
+
+  .sound-button {
+    top: 6px;
+    right: 4px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .sound-icon {
+    width: 24px;
+    height: 24px;
+  }
+}
 </style>

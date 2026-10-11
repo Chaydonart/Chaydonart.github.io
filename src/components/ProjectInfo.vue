@@ -78,15 +78,11 @@ const contentSlots = ref<ContentSlot[]>([]);
 
 const cardsContainer = shallowRef<Container | null>(null);
 
-const CARD_WIDTH = 215;
-
-const CARD_HEIGHT = CARD_WIDTH * (160 / 110);
-
-const COLUMN_GAP = 45;
-
-const CARD_GAP = 18;
-
-const HAND_HEIGHT = 200;
+let cardWidth = 215;
+let cardHeight = cardWidth * (160 / 110);
+let columnGap = 45;
+let cardGap = 18;
+let handHeight = 200;
 
 function create() {
   if (!props.parentContainer) {
@@ -226,13 +222,18 @@ function render() {
 
   container.visible = true;
 
+  const compactLandscape =
+    props.gameWidth > props.gameHeight && props.gameHeight <= 600;
+
   technologiesObject = new Text({
     text: project.technologies?.join(" · ") ?? "",
 
     style: {
       fontFamily: "Coral Pixels Local",
 
-      fontSize: 15,
+      fontSize: compactLandscape
+        ? Math.max(5.5, Math.min(7, props.gameWidth / 55))
+        : 15,
 
       fill: "#202020",
 
@@ -240,7 +241,9 @@ function render() {
 
       wordWrap: true,
 
-      wordWrapWidth: 500,
+      wordWrapWidth: compactLandscape
+        ? Math.min(170, props.gameWidth * 0.38)
+        : 500,
     },
   });
 
@@ -249,9 +252,9 @@ function render() {
   technologiesObject.alpha = 0.75;
 
   technologiesObject.position.set(
-    props.gameWidth / 2 - 40,
+    props.gameWidth / 2 - (compactLandscape ? 42 : 40),
 
-    -props.gameHeight / 2 + 40,
+    -props.gameHeight / 2 + (compactLandscape ? 48 : 40),
   );
 
   container.addChild(technologiesObject);
@@ -262,14 +265,14 @@ function render() {
     style: {
       fontFamily: "Coral Pixels Local",
 
-      fontSize: 48,
+      fontSize: compactLandscape ? Math.max(16, Math.min(22, props.gameWidth / 18)) : 48,
 
       fill: "#ffffff",
 
       stroke: {
         color: project.titleStrokeColor,
 
-        width: 10,
+        width: compactLandscape ? 4 : 10,
       },
     },
   });
@@ -280,19 +283,36 @@ function render() {
 
   container.addChild(titleObject);
 
-  const totalWidth = CARD_WIDTH * 3 + COLUMN_GAP * 2;
+  if (compactLandscape) {
+    const availableWidth = Math.max(300, props.gameWidth - 24);
+
+    cardWidth = Math.min(215, (availableWidth - 12) / 3);
+    cardWidth = Math.min(cardWidth, props.gameHeight * 0.25);
+    columnGap = 4;
+    cardGap = 6;
+    handHeight = 145;
+  } else {
+    cardWidth = 215;
+    columnGap = 45;
+    cardGap = 18;
+    handHeight = 200;
+  }
+
+  cardHeight = cardWidth * (160 / 110);
+
+  const totalWidth = cardWidth * 3 + columnGap * 2;
 
   const startX = -totalWidth / 2;
 
   const gameTop = -props.gameHeight / 2;
 
-  const handTop = props.handY - HAND_HEIGHT / 2;
+  const handTop = props.handY - handHeight / 2;
 
   const availableCenterY = (gameTop + handTop) / 2;
 
   const TITLE_GAP = 25;
 
-  const blockHeight = titleObject.height + TITLE_GAP + CARD_HEIGHT;
+  const blockHeight = titleObject.height + TITLE_GAP + cardHeight;
 
   const blockTop = availableCenterY - blockHeight / 2;
 
@@ -307,7 +327,7 @@ function render() {
   const newSlots: ContentSlot[] = [];
 
   project.layout.forEach((layout, index) => {
-    const x = startX + index * (CARD_WIDTH + COLUMN_GAP);
+    const x = startX + index * (cardWidth + columnGap);
 
     const y = gridTop;
 
@@ -321,13 +341,13 @@ function render() {
 
         x,
 
-        y: -props.gameHeight / 2 - CARD_HEIGHT - 80,
+        y: -props.gameHeight / 2 - cardHeight - 80,
 
         targetY: y,
 
-        width: CARD_WIDTH,
+        width: cardWidth,
 
-        height: CARD_HEIGHT,
+        height: cardHeight,
 
         index,
 
@@ -344,7 +364,7 @@ function render() {
     }
 
     if (layout === "split" && content.type === "split") {
-      const smallHeight = (CARD_HEIGHT - CARD_GAP) / 2;
+      const smallHeight = (cardHeight - cardGap) / 2;
 
       const topCard = content.cards[0];
 
@@ -361,7 +381,7 @@ function render() {
 
         targetY: y,
 
-        width: CARD_WIDTH,
+        width: cardWidth,
 
         height: smallHeight,
 
@@ -389,9 +409,9 @@ function render() {
 
         y: -props.gameHeight / 2 - smallHeight - 80,
 
-        targetY: y + smallHeight + CARD_GAP,
+        targetY: y + smallHeight + cardGap,
 
-        width: CARD_WIDTH,
+        width: cardWidth,
 
         height: smallHeight,
 

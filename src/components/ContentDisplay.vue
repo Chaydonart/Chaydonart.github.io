@@ -180,9 +180,21 @@ async function render() {
 
   root.addChild(displayCard);
 
-  const width = content.type === "text" ? 430 : 620;
-
-  const height = content.type === "text" ? 520 : 430;
+  const baseWidth = content.type === "text" ? 430 : 620;
+  const baseHeight = content.type === "text" ? 520 : 430;
+  const widthRatio = props.gameWidth < 500 ? 0.76 : 0.88;
+  const displayScale = Math.min(
+    1,
+    (props.gameWidth * widthRatio) / baseWidth,
+    (props.gameHeight * 0.82) / baseHeight,
+  );
+  const width = baseWidth * displayScale;
+  const height = baseHeight * displayScale;
+  const fontScale = Math.max(0.55, displayScale);
+  const imageZoomScale = Math.min(
+    IMAGE_ZOOM_SCALE,
+    Math.max(1.25, props.gameWidth / 500),
+  );
 
   const shape = new Graphics();
 
@@ -233,7 +245,7 @@ async function render() {
       isZoomed = !isZoomed;
 
       if (isZoomed) {
-        targetCardZoom = IMAGE_ZOOM_SCALE;
+        targetCardZoom = imageZoomScale;
 
         displayCard.cursor = "zoom-out";
 
@@ -264,11 +276,11 @@ async function render() {
 
   closeHitArea
     .rect(
-      -24,
-      -24,
+      -24 * fontScale,
+      -24 * fontScale,
 
-      48,
-      48,
+      48 * fontScale,
+      48 * fontScale,
     )
     .fill({
       color: "#000000",
@@ -284,7 +296,7 @@ async function render() {
     style: {
       fontFamily: "Coral Pixels Local",
 
-      fontSize: 45,
+      fontSize: 45 * fontScale,
 
       fill: strokeColor,
     },
@@ -297,9 +309,9 @@ async function render() {
   closeButton.addChild(closeText);
 
   closeButton.position.set(
-    width / 2 - 30,
+    width / 2 - 30 * fontScale,
 
-    -height / 2 + 30,
+    -height / 2 + 30 * fontScale,
   );
 
   closeButton.on(
@@ -321,7 +333,7 @@ async function render() {
       style: {
         fontFamily: "Coral Pixels Local",
 
-        fontSize: 32,
+        fontSize: 32 * fontScale,
 
         fill: "#000000",
 
@@ -329,7 +341,7 @@ async function render() {
 
         wordWrap: true,
 
-        wordWrapWidth: width - 70,
+        wordWrapWidth: width - 70 * fontScale,
       },
     });
 
@@ -338,7 +350,7 @@ async function render() {
     title.position.set(
       0,
 
-      -height / 2 + 35,
+      -height / 2 + 35 * fontScale,
     );
 
     title.zIndex = 10;
@@ -353,7 +365,7 @@ async function render() {
       style: {
         fontFamily: "Coral Pixels Local",
 
-        fontSize: 20,
+        fontSize: 20 * fontScale,
 
         fill: "#000000",
 
@@ -361,15 +373,15 @@ async function render() {
 
         wordWrap: true,
 
-        wordWrapWidth: width - 50,
+        wordWrapWidth: width - 50 * fontScale,
 
-        lineHeight: 28,
+        lineHeight: 28 * fontScale,
       },
     });
 
     text.anchor.set(0.5);
 
-    text.position.set(0, 30);
+    text.position.set(0, 30 * fontScale);
 
     text.zIndex = 10;
 
@@ -391,7 +403,7 @@ async function render() {
 
     sprite.anchor.set(0.5);
 
-    const padding = 25;
+    const padding = 25 * fontScale;
 
     const maxWidth = width - padding * 2;
 
@@ -443,7 +455,7 @@ async function render() {
 
       sprite.anchor.set(0.5);
 
-      const padding = 25;
+      const padding = 25 * fontScale;
 
       const maxWidth = width - padding * 2;
 

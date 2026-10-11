@@ -32,6 +32,11 @@ const transitionClass = computed(() => {
     <div class="crt-transition" :class="transitionClass">
       <div class="crt-line"></div>
     </div>
+
+    <div class="portrait-mobile-lock">
+      <p>RETOURNEZ VOTRE TELEPHONE</p>
+      <span>PUIS RECHARGEZ LA PAGE</span>
+    </div>
   </main>
 </template>
 
@@ -371,6 +376,45 @@ Allumage
   100% {
     width: 100%;
     opacity: 0;
+  }
+}
+
+.portrait-mobile-lock {
+  display: none;
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .portrait-mobile-lock {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+
+    padding: 28px;
+    text-align: center;
+
+    background: #050505;
+    color: #eeeeee;
+    font-family: "Coral Pixels Local", monospace;
+  }
+
+  .portrait-mobile-lock p {
+    max-width: 620px;
+    margin: 0;
+
+    color: #bc4749;
+    font-size: clamp(24px, 8vw, 52px);
+    line-height: 1.2;
+  }
+
+  .portrait-mobile-lock span {
+    font-size: clamp(14px, 4vw, 24px);
+    line-height: 1.3;
   }
 }
 </style>
