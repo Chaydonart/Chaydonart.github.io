@@ -38,6 +38,8 @@ export const inTheDarkProject: PortfolioCard = {
       "Concept",
 
       "Dans In The Dark, vous incarnez un petit personnage dont l'objectif est d'atteindre le drapeau afin de s'échapper. Pour progresser, vous devez activer et désactiver différents interrupteurs qui modifient l'environnement et ouvrent ou ferment certains passages. À vous de comprendre comment manipuler le niveau et trouver le bon chemin dans ce jeu de réflexion pour parvenir jusqu'à la sortie.",
+
+      "https://www.construct.net/en/free-online-games/in-the-dark-20014/play",
     ),
 
     imagePair(

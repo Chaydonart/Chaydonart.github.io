@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, watch } from "vue";
 
-import { Assets, Container, Graphics, Sprite, Text } from "pixi.js";
+import {
+  Assets,
+  Container,
+  Graphics,
+  Rectangle,
+  Sprite,
+  Text,
+  type FederatedPointerEvent,
+} from "pixi.js";
 
 import { soundManager } from "../audio/SoundManager";
 import { usePortfolioStore } from "../stores/portfolio";
@@ -30,6 +38,8 @@ const props = defineProps<{
   image?: string;
 
   video?: string;
+
+  link?: string;
 }>();
 
 let cardContainer: Container | null = null;
@@ -161,6 +171,122 @@ function handleClick() {
   });
 }
 
+function handleLinkClick(event: FederatedPointerEvent) {
+  if (!props.link) return;
+
+  event.stopPropagation();
+  soundManager.play("click");
+  window.open(props.link, "_blank", "noopener,noreferrer");
+}
+
+function createLinkButton() {
+  if (!cardContainer || !props.link) return;
+
+  const button = new Container();
+
+  button.position.set(props.width / 2 - 10, -props.height / 2 + 5);
+  button.zIndex = 100;
+  button.eventMode = "static";
+  button.cursor = "pointer";
+
+  button.hitArea = new Rectangle(-28, -28, 56, 56);
+
+  const icon = new Container();
+
+  icon.rotation = -Math.PI / 4;
+
+  const whiteOutline = new Graphics();
+
+  whiteOutline.roundRect(-19, -7, 23, 14, 7).stroke({
+    color: "#eeeeee",
+    width: 8,
+  });
+
+  whiteOutline.roundRect(-4, -7, 23, 14, 7).stroke({
+    color: "#eeeeee",
+    width: 8,
+  });
+
+  const blackLinks = new Graphics();
+
+  blackLinks.roundRect(-19, -7, 23, 14, 7).stroke({
+    color: "#111111",
+    width: 4,
+  });
+
+  blackLinks.roundRect(-4, -7, 23, 14, 7).stroke({
+    color: "#111111",
+    width: 4,
+  });
+
+  icon.addChild(whiteOutline, blackLinks);
+
+  button.addChild(icon);
+
+  const hoverLabel = new Container();
+
+  hoverLabel.visible = false;
+  hoverLabel.zIndex = 200;
+
+  hoverLabel.position.set(button.position.x, button.position.y + 38);
+  const labelText = new Text({
+    text: "Open link",
+
+    style: {
+      fontFamily: "Coral Pixels Local",
+      fontSize: 15,
+      fill: "#111111",
+    },
+  });
+
+  labelText.anchor.set(0.5);
+
+  const paddingX = 12;
+  const paddingY = 6;
+
+  const labelBackground = new Graphics();
+
+  labelBackground
+    .roundRect(
+      -labelText.width / 2 - paddingX,
+      -labelText.height / 2 - paddingY,
+      labelText.width + paddingX * 2,
+      labelText.height + paddingY * 2,
+      8,
+    )
+    .fill("#eeeeee")
+    .stroke({
+      color: store.selectedProject?.titleStrokeColor ?? "#000000",
+      width: 3,
+    });
+
+  hoverLabel.addChild(labelBackground, labelText);
+
+  cardContainer.addChild(hoverLabel);
+
+  button.on("pointerover", () => {
+    button.scale.set(1.18);
+
+    button.rotation = -0.05;
+
+    hoverLabel.visible = true;
+
+    soundManager.playHover();
+  });
+
+  button.on("pointerout", () => {
+    button.scale.set(1);
+
+    button.rotation = 0;
+
+    hoverLabel.visible = false;
+  });
+
+  button.on("pointertap", handleLinkClick);
+
+  cardContainer.addChild(button);
+}
+
 function attachToParent() {
   if (!cardContainer || !props.parentContainer) {
     return;
@@ -270,7 +396,7 @@ async function createContent() {
 
       wordWrap: true,
 
-      wordWrapWidth: props.width - 35,
+      wordWrapWidth: props.width - (props.link ? 75 : 35),
     },
   });
 
@@ -402,6 +528,8 @@ async function createContent() {
 onMounted(() => {
   cardContainer = new Container();
 
+  cardContainer.sortableChildren = true;
+
   cardContainer.zIndex = props.index;
 
   cardContainer.eventMode = "static";
@@ -417,6 +545,7 @@ onMounted(() => {
   drawCard(false);
 
   createContent();
+  createLinkButton();
 
   watch(
     [
@@ -424,6 +553,7 @@ onMounted(() => {
       () => props.text,
       () => props.image,
       () => props.video,
+      () => props.link,
       () => props.type,
     ],
 

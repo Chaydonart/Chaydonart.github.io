@@ -23,6 +23,8 @@ const props = defineProps<{
   image?: string;
 
   video?: string;
+
+  link?: string;
 }>();
 </script>
 
@@ -39,5 +41,6 @@ const props = defineProps<{
     :title="props.title"
     :image="props.image"
     :video="props.video"
+    :link="props.link"
   />
 </template>

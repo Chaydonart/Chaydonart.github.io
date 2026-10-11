@@ -38,6 +38,7 @@ type ContentSlot =
 
       title: string;
       text: string;
+      link?: string;
     }
   | {
       id: string;
@@ -59,6 +60,7 @@ type ContentSlot =
 
       image?: string;
       video?: string;
+      link?: string;
     };
 
 let introAnimationFrame: number | null = null;
@@ -334,6 +336,8 @@ function render() {
         title: content.title,
 
         text: content.text,
+
+        link: content.link,
       });
 
       return;
@@ -372,6 +376,8 @@ function render() {
         image: topCard.image,
 
         video: topCard.video,
+
+        link: topCard.link,
       });
 
       newSlots.push({
@@ -400,6 +406,8 @@ function render() {
         image: bottomCard.image,
 
         video: bottomCard.video,
+
+        link: bottomCard.link,
       });
     }
   });
@@ -471,6 +479,7 @@ onBeforeUnmount(() => {
       :index="slot.index"
       :title="slot.title"
       :text="slot.text"
+      :link="slot.link"
     />
 
     <SmallContentCard
@@ -486,6 +495,7 @@ onBeforeUnmount(() => {
       :type="slot.mediaType"
       :image="slot.image"
       :video="slot.video"
+      :link="slot.link"
     />
   </template>
 </template>

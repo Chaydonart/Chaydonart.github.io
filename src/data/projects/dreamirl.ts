@@ -50,6 +50,8 @@ export const dreamirlProject: PortfolioCard = {
       "Développement et game design",
 
       "Développement du gameplay et game design d'un jeu vidéo metroidvania au sein d'une petite équipe et mise en place de la sortie sur Steam et participation à la TGS pour promouvoir le jeu.",
+
+      "https://store.steampowered.com/app/1760330/Noreya_The_Gold_Project/",
     ),
   ],
 };

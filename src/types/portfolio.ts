@@ -16,6 +16,7 @@ export interface LargeCardContent {
   type: "large";
   title: string;
   text: string;
+  link?: string;
 }
 
 export interface SmallCardContent {
@@ -26,6 +27,8 @@ export interface SmallCardContent {
   image?: string;
 
   video?: string;
+
+  link?: string;
 }
 
 export interface SplitCardContent {

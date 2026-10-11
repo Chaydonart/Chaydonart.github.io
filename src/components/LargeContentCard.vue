@@ -18,6 +18,8 @@ const props = defineProps<{
   title: string;
 
   text: string;
+
+  link?: string;
 }>();
 </script>
 
@@ -33,5 +35,6 @@ const props = defineProps<{
     type="text"
     :title="props.title"
     :text="props.text"
+    :link="props.link"
   />
 </template>
