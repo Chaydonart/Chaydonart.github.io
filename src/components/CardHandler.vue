@@ -135,6 +135,15 @@ function getSpacing(count: number) {
 }
 
 function getCardScale() {
+  const compact = props.availableWidth < 500;
+
+  if (compact) {
+    return Math.max(
+      0.44,
+      Math.min(props.availableWidth / 650, props.availableHeight / 380),
+    );
+  }
+
   return Math.min(
     1,
     Math.max(0.58, props.availableWidth / 650),
