@@ -50,6 +50,8 @@ export const bernardProject: PortfolioCard = {
       "Concept",
 
       "Dans Bernard, vous incarnez un bernard-l'hermite capable de plonger dans son ombre afin de franchir certains obstacles. La lumière joue un rôle central dans le gameplay : en modifiant l'éclairage de l'environnement, le joueur peut faire apparaître ou disparaître certaines zones d'ombre et ainsi créer de nouveaux passages. Il faudra également rester attentif aux autres spécimens hostiles qui peuplent les lieux et trouver comment les éviter ou leur faire face.",
+
+      "https://chaydonart.itch.io/bernard",
     ),
   ],
 };
